@@ -28,20 +28,164 @@ function rma_settings_defaults() {
 		'multiple'       => '',
 		'collapsible'    => 'yes',
 		'title_tag'      => 'h3',
-		'button_style'   => 'theme',
+		// The button, as Relevant Slider's (Button page): style, shape and size as WoodMart's buttons.
+		'button_style'            => 'flat',
+		'button_shape'            => 'rectangle',
+		'button_size'             => 'default',
+		'button_icon_type'        => 'none',
+		'button_icon'             => 'arrow',
+		'button_icon_image'       => '',
+		'button_icon_side'        => 'right',
+		'button_color'            => '',
+		'button_color_hover'      => '',
+		'button_text_color'       => '',
+		'button_text_color_hover' => '',
 		'list_width'     => '50',
 		'gap'            => '',
-		'image_ratio'    => '4-3',
+		// Tablet (769–1024px): empty takes the desktop's value. Phones have one column.
+		'image_position_tablet' => '',
+		'list_width_tablet'     => '',
+		'gap_tablet'            => '',
+		// The image's frame: its aspect ratio ("16/9"; empty: 4/3), how the image fills it and where it sits.
+		'image_frame'    => 'aspect',
+		'image_aspect'   => '',
+		'image_height'        => '',
+		'image_height_tablet' => '',
+		'image_height_mobile' => '',
+		'image_fit'      => 'cover',
+		'image_object_position' => '',
+		// Tablet and mobile: empty takes the next larger device's value.
+		'image_aspect_tablet'          => '',
+		'image_aspect_mobile'          => '',
+		'image_object_position_tablet' => '',
+		'image_object_position_mobile' => '',
+		'image_radius_tablet'          => '',
+		'image_radius_mobile'          => '',
 		'image_size'     => 'large',
 		'image_radius'   => '',
 		'sticky'         => 'yes',
 		'mobile_image'   => 'inside',
 		'title_color'    => '',
+		'title_size'        => '',
+		'title_size_tablet' => '',
+		'title_size_mobile' => '',
+		'title_weight'      => '',
+		'text_font'                => '',
+		'text_size_mode'           => '',
+		'text_size'                => '',
+		'text_size_tablet'         => '',
+		'text_size_mobile'         => '',
+		'text_line_height'         => '',
+		'text_line_height_tablet'  => '',
+		'text_line_height_mobile'  => '',
+		'text_weight'              => '',
+		'title_line_height'        => '',
+		'title_line_height_tablet' => '',
+		'title_line_height_mobile' => '',
 		'text_color'     => '',
 		'accent_color'   => '',
 		'border_color'   => '',
+		'item_style'     => 'lines',
+		'show_sign'      => 'yes',
+		'item_border'    => '',
+		'item_bg'        => '',
+		'item_bg_open'   => '',
+		'item_radius'    => '',
+		'item_radius_tablet' => '',
+		'item_radius_mobile' => '',
+		'item_gap'       => '',
+		'item_gap_tablet' => '',
+		'item_gap_mobile' => '',
 		'el_class'       => '',
 	);
+}
+
+/**
+ * The fonts the text can take: the theme's text font (Default), its title font, its secondary font,
+ * named as WoodMart's Theme Settings set them (as its Text block element lists them).
+ */
+function rma_text_fonts() {
+	$names = array( 'title' => '', 'secondary' => '' );
+	if ( 'woodmart' === get_template() ) {
+		$options = get_option( 'xts-woodmart-options' );
+		foreach ( array( 'primary-font' => 'title', 'secondary-font' => 'secondary' ) as $key => $font ) {
+			$family = is_array( $options ) && isset( $options[ $key ][0]['font-family'] ) ? (string) $options[ $key ][0]['font-family'] : '';
+			// Not a name: a variable (another font of the theme's) or the system stack.
+			if ( '' !== $family && false === strpos( $family, 'var(' ) && 'System font stack' !== $family ) {
+				$names[ $font ] = $family;
+			}
+		}
+	}
+	return array(
+		''          => __( 'Default', 'relevant-media-accordion' ),
+		/* translators: %s: a font's name. */
+		'title'     => $names['title'] ? sprintf( __( 'Title font (%s)', 'relevant-media-accordion' ), $names['title'] ) : __( 'Title font', 'relevant-media-accordion' ),
+		/* translators: %s: a font's name. */
+		'secondary' => $names['secondary'] ? sprintf( __( 'Secondary font (%s)', 'relevant-media-accordion' ), $names['secondary'] ) : __( 'Secondary font', 'relevant-media-accordion' ),
+	);
+}
+
+/** Font weights, as Relevant Slider lists them; '': the theme's. */
+function rma_font_weights() {
+	return array(
+		''    => __( 'Default', 'relevant-media-accordion' ),
+		'100' => '100',
+		'200' => '200',
+		'300' => '300',
+		'400' => __( '400 (normal)', 'relevant-media-accordion' ),
+		'500' => '500',
+		'600' => '600',
+		'700' => __( '700 (bold)', 'relevant-media-accordion' ),
+		'800' => '800',
+		'900' => '900',
+	);
+}
+
+/** Where the image sits in its frame, as WoodMart's Image element (WPBakery) lists it. */
+function rma_object_positions() {
+	return array(
+		''              => __( 'Default', 'relevant-media-accordion' ),
+		'left top'      => __( 'Left Top', 'relevant-media-accordion' ),
+		'left center'   => __( 'Left Center', 'relevant-media-accordion' ),
+		'left bottom'   => __( 'Left Bottom', 'relevant-media-accordion' ),
+		'center top'    => __( 'Center Top', 'relevant-media-accordion' ),
+		'center center' => __( 'Center Center', 'relevant-media-accordion' ),
+		'center bottom' => __( 'Center Bottom', 'relevant-media-accordion' ),
+		'right top'     => __( 'Right Top', 'relevant-media-accordion' ),
+		'right center'  => __( 'Right Center', 'relevant-media-accordion' ),
+		'right bottom'  => __( 'Right Bottom', 'relevant-media-accordion' ),
+	);
+}
+
+/** The button's icons (assets/images/button-icon, as Relevant Slider's), by key. */
+function rma_button_icons() {
+	return array(
+		'arrow'    => __( 'Arrow', 'relevant-media-accordion' ),
+		'chevron'  => __( 'Chevron', 'relevant-media-accordion' ),
+		'external' => __( 'Arrow up right', 'relevant-media-accordion' ),
+		'plus'     => __( 'Plus', 'relevant-media-accordion' ),
+		'info'     => __( 'Info', 'relevant-media-accordion' ),
+		'play'     => __( 'Play', 'relevant-media-accordion' ),
+		'download' => __( 'Download', 'relevant-media-accordion' ),
+		'phone'    => __( 'Phone', 'relevant-media-accordion' ),
+		'mail'     => __( 'Mail', 'relevant-media-accordion' ),
+		'cart'     => __( 'Cart', 'relevant-media-accordion' ),
+		'calendar' => __( 'Calendar', 'relevant-media-accordion' ),
+		'pin'      => __( 'Map pin', 'relevant-media-accordion' ),
+	);
+}
+
+/** An SVG file of the plugin (assets/images/…) inline, so it takes the text's color; '' if missing. */
+function rma_svg_file( $file, $class ) {
+	static $cache = array();
+	$key = $file . ' ' . $class;
+	if ( ! isset( $cache[ $key ] ) ) {
+		$path = RMA_DIR . '/assets/images/' . $file;
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
+		$svg           = is_readable( $path ) ? trim( preg_replace( '/<!--.*?-->/s', '', (string) file_get_contents( $path ) ) ) : '';
+		$cache[ $key ] = '' !== $svg ? preg_replace( '/^<svg\b/', '<svg class="' . esc_attr( $class ) . '" aria-hidden="true" focusable="false"', $svg ) : '';
+	}
+	return $cache[ $key ];
 }
 
 /** Allowed values of the choice settings; the first one is the fallback. */
@@ -49,9 +193,25 @@ function rma_setting_choices() {
 	return array(
 		'image_position' => array( 'right', 'left' ),
 		'title_tag'      => array( 'h3', 'h2', 'h4', 'h5', 'div' ),
-		'button_style'   => array( 'theme', 'link' ),
+		'button_style'   => array( 'flat', 'bordered', 'link' ),
+		'button_shape'   => array( 'rectangle', 'round', 'rounded' ),
+		'button_size'    => array( 'default', 'extra-small', 'small', 'large', 'extra-large' ),
+		'button_icon_type' => array( 'none', 'set', 'image' ),
+		'button_icon'    => array_keys( rma_button_icons() ),
+		'button_icon_side' => array( 'right', 'left' ),
 		'list_width'     => array( '50', '40', '45', '55', '60' ),
-		'image_ratio'    => array( '4-3', '3-2', '16-9', '1-1', '3-4', 'fill' ),
+		'image_position_tablet' => array( '', 'right', 'left' ),
+		'list_width_tablet'     => array( '', '40', '45', '50', '55', '60' ),
+		'image_fit'      => array( 'cover', 'contain' ),
+		'image_frame'    => array( 'aspect', 'custom' ),
+		'item_style'     => array( 'lines', 'cards', 'bordered', 'minimal', 'none' ),
+		'title_weight'   => array_map( 'strval', array_keys( rma_font_weights() ) ),
+		'text_weight'    => array_map( 'strval', array_keys( rma_font_weights() ) ),
+		'text_font'      => array_keys( rma_text_fonts() ),
+		'text_size_mode' => array( '', 'custom' ),
+		'image_object_position' => array_keys( rma_object_positions() ),
+		'image_object_position_tablet' => array_keys( rma_object_positions() ),
+		'image_object_position_mobile' => array_keys( rma_object_positions() ),
 		'image_size'     => array( 'large', 'medium_large', 'full' ),
 		'mobile_image'   => array( 'inside', 'hide' ),
 	);
@@ -60,9 +220,17 @@ function rma_setting_choices() {
 function rma_sanitize_settings( $input ) {
 	$input = is_array( $input ) ? $input : array();
 	$out   = array();
+	// Before 0.4: "theme" (WoodMart's button classes) is now Flat.
+	if ( isset( $input['button_style'] ) && 'theme' === $input['button_style'] ) {
+		$input['button_style'] = 'flat';
+	}
+	// Before 0.5: a ratio of a list (4-3, 16-9 … fill) is now the custom aspect ratio; 4:3 and Fill the default.
+	if ( ! isset( $input['image_aspect'] ) && isset( $input['image_ratio'] ) && preg_match( '/^(\d+)-(\d+)$/', (string) $input['image_ratio'], $m ) && '4-3' !== $input['image_ratio'] ) {
+		$input['image_aspect'] = $m[1] . '/' . $m[2];
+	}
 	foreach ( rma_settings_defaults() as $key => $default ) {
 		$value = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : null;
-		if ( in_array( $key, array( 'open_first', 'multiple', 'collapsible', 'sticky' ), true ) ) {
+		if ( in_array( $key, array( 'open_first', 'multiple', 'collapsible', 'sticky', 'show_sign' ), true ) ) {
 			// A checkbox: absent from a saved form means off. Defaults apply only when the key is missing entirely.
 			$out[ $key ] = null === $value ? $default : ( in_array( $value, array( 'yes', '1', 'on', 'true' ), true ) ? 'yes' : '' );
 			continue;
@@ -72,11 +240,29 @@ function rma_sanitize_settings( $input ) {
 			$out[ $key ] = in_array( $value, $choices[ $key ], true ) ? $value : $default;
 			continue;
 		}
-		if ( substr( $key, -6 ) === '_color' ) {
+		if ( in_array( $key, array( 'image_aspect', 'image_aspect_tablet', 'image_aspect_mobile' ), true ) ) {
+			$out[ $key ] = rma_css_aspect( (string) $value );
+			continue;
+		}
+		// Line height: a number (1.3) or pixels (28px).
+		if ( in_array( $key, array( 'title_line_height', 'title_line_height_tablet', 'title_line_height_mobile', 'text_line_height', 'text_line_height_tablet', 'text_line_height_mobile' ), true ) ) {
+			$out[ $key ] = preg_match( '/^(\d+(?:\.\d+)?)(px)?$/', str_replace( ',', '.', (string) $value ), $m ) && (float) $m[1] > 0 ? ( $m[1] + 0 ) . ( isset( $m[2] ) ? $m[2] : '' ) : '';
+			continue;
+		}
+		// The corner radius and the title's size: pixels only ("12" or "12px").
+		if ( in_array( $key, array( 'image_radius', 'image_radius_tablet', 'image_radius_mobile', 'title_size', 'title_size_tablet', 'title_size_mobile', 'text_size', 'text_size_tablet', 'text_size_mobile', 'item_radius', 'item_radius_tablet', 'item_radius_mobile', 'item_gap', 'item_gap_tablet', 'item_gap_mobile' ), true ) ) {
+			$out[ $key ] = preg_match( '/^(\d+(?:\.\d+)?)(px)?$/', (string) $value, $m ) ? ( $m[1] + 0 ) . 'px' : '';
+			continue;
+		}
+		if ( 'button_icon_image' === $key ) {
+			$out[ $key ] = absint( $value ) ? (string) absint( $value ) : '';
+			continue;
+		}
+		if ( substr( $key, -6 ) === '_color' || substr( $key, -12 ) === '_color_hover' || in_array( $key, array( 'item_border', 'item_bg', 'item_bg_open' ), true ) ) {
 			$out[ $key ] = rma_css_color( (string) $value );
 			continue;
 		}
-		if ( in_array( $key, array( 'gap', 'image_radius' ), true ) ) {
+		if ( in_array( $key, array( 'gap', 'gap_tablet', 'image_height', 'image_height_tablet', 'image_height_mobile' ), true ) ) {
 			$out[ $key ] = rma_css_length( (string) $value );
 			continue;
 		}
@@ -96,7 +282,7 @@ function rma_sanitize_items( $input ) {
 		}
 		$raw  = wp_parse_args( $raw, rma_item_defaults() );
 		$item = array(
-			'title'            => sanitize_text_field( $raw['title'] ),
+			'title'            => sanitize_text_field( (string) $raw['title'] ),
 			'icon_type'        => in_array( $raw['icon_type'], array( 'none', 'builtin', 'image', 'fontawesome' ), true ) ? $raw['icon_type'] : 'none',
 			'icon'             => array_key_exists( (string) $raw['icon'], rma_icons() ) ? (string) $raw['icon'] : '',
 			'icon_image'       => absint( $raw['icon_image'] ),
@@ -108,7 +294,7 @@ function rma_sanitize_items( $input ) {
 			'image'            => absint( $raw['image'] ),
 		);
 		// An entirely empty row (a new item left unfilled) is dropped.
-		if ( '' === $item['title'] && '' === trim( $item['text'] ) && ! $item['image'] ) {
+		if ( '' === trim( wp_strip_all_tags( $item['title'] ) ) && '' === trim( wp_strip_all_tags( $item['text'] ) ) && ! $item['image'] ) {
 			continue;
 		}
 		$items[] = $item;

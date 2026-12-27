@@ -8,11 +8,10 @@ An accordion list on one side and an image on the other. Clicking a title opens 
 2. **Put it on a page**, in whichever editor the site has:
    - Shortcode `[rel_media_accordion id="12"]`: classic editor, widgets, Elementor's Shortcode widget, any theme.
    - Block editor: the block **Media Accordion**.
-   - WPBakery: the element **Media Accordion (saved)**.
+   - WPBakery: the element **Media Accordion**.
 
 The same accordion can be on several pages; it is edited in one place. Without WPBakery and without the block editor the plugin still works through the shortcode.
 
-WPBakery also has **Media Accordion (inline)**, where the items are filled in inside the element itself, for one page only.
 
 Data: post type `rma_accordion`, meta `_rma_items` (array of items) and `_rma_settings`.
 
@@ -21,35 +20,68 @@ Data: post type `rma_accordion`, meta `_rma_items` (array of items) and `_rma_se
 | Field | Param | Notes |
 |---|---|---|
 | Title | `title` | Always visible, it opens the item. |
-| Icon | `icon_type`: `none`, `builtin`, `image`, or `fontawesome` (inline WPBakery element only) | `icon` is a key of the built-in set (includes/icons.php), `icon_image` an attachment ID (SVG works with Safe SVG). |
+| Icon | `icon_type`: `none`, `builtin`, `image`, or `fontawesome` (older content only) | `icon` is a key of the built-in set (includes/icons.php), `icon_image` an attachment ID (SVG works with Safe SVG). |
 | Text | `text` | Basic HTML is allowed. |
-| Button | `btn_text`, `btn_url`, `btn_new_tab` | No link: no button. In the inline WPBakery element it is one vc_link field. |
+| Button | `btn_text`, `btn_url`, `btn_new_tab` | No link: no button. |
 | Image | `image` | An attachment ID. |
 
 ## Settings
 
-| Tab | Param | Values |
+Each device field (Desktop, Tablet, Mobile) has its own key: `{key}_tablet`, `{key}_mobile`. Empty means the larger device's value. Tablet: 769 to 1024 px, mobile: 768 px and below.
+
+| Page | Param | Values |
 |---|---|---|
-| General | `image_position` | `right` or `left` |
-| General | `open_first` | `yes` opens the first item |
-| General | `multiple` | `yes` lets several items be open |
-| General | `collapsible` | `yes` lets the open item be closed |
-| General | `title_tag` | `h2` to `h5`, or `div` |
-| General | `button_style` | `theme` (WoodMart `btn` classes) or `link` (text with an arrow) |
-| General | `el_id`, `el_class` | |
-| Layout | `list_width` | 40 to 60 (%) |
-| Layout | `gap` | a CSS length; default 56px |
-| Layout | `image_ratio` | `4-3`, `3-2`, `16-9`, `1-1`, `3-4`, or `fill` (as tall as the list) |
-| Layout | `image_size` | a WordPress image size |
-| Layout | `image_radius` | a CSS length |
-| Layout | `sticky` | `yes` keeps the image in view while a long list scrolls |
-| Layout | `mobile_image` | `inside` (inside the open item) or `hide` |
-| Colors | `title_color`, `text_color`, `accent_color`, `border_color` | Empty values use the WoodMart theme variables. |
-| Design Options | `css` | |
+| Behaviour | `open_first`, `multiple`, `collapsible` | `yes` or empty |
+| Layout | `image_position` (+ tablet) | `right` or `left` |
+| Layout | `list_width` (+ tablet) | 40 to 60 (%) |
+| Layout | `gap` (+ tablet) | a length in px, %, rem, em, vw or vh; empty: 56px |
+| Layout | `mobile_image` | `inside` (in the open item) or `hide` |
+| Style, Items | `item_style` | `lines`, `cards`, `bordered`, `minimal`, `none` |
+| Style, Items | `show_sign` | `yes` shows plus and minus |
+| Style, Items | `accent_color`, `border_color`, `item_border`, `item_bg`, `item_bg_open` | colors |
+| Style, Items | `item_radius`, `item_gap` (+ tablet, mobile) | px |
+| Style, Title | `title_tag` | `h2` to `h5`, or `div` |
+| Style, Title | `title_size`, `title_line_height` (+ tablet, mobile) | px; a number or px |
+| Style, Title | `title_weight`, `title_color` | 100 to 900; a color |
+| Style, Text | `text_font` | empty (the theme's), `title` or `secondary` |
+| Style, Text | `text_size_mode` | empty or `custom` (then `text_size` and `text_line_height`, + tablet, mobile) |
+| Style, Text | `text_weight`, `text_color` | 100 to 900; a color |
+| Style, Image | `image_frame` | `aspect` (`image_aspect`, e.g. `16/9`; empty 4/3) or `custom` (`image_height`) |
+| Style, Image | `image_fit`, `image_object_position` (+ tablet, mobile) | `cover` or `contain`; `left top` … `right bottom` |
+| Style, Image | `image_radius` (+ tablet, mobile), `sticky` | px; `yes` keeps the image in view |
+| Style, Button | `button_style`, `button_shape`, `button_size` | `flat`, `bordered`, `link`; `rectangle`, `round`, `rounded`; `extra-small` … `extra-large` |
+| Style, Button | `button_icon_type`, `button_icon`, `button_icon_image`, `button_icon_side` | `none`, `set`, `image`; `left` or `right` |
+| Style, Button | `button_color`, `button_color_hover`, `button_text_color`, `button_text_color_hover` | colors |
+| Custom | `el_class` | CSS classes |
+
+Empty colors take the theme's (WoodMart's primary color and font colors when it is the theme).
 
 ## Behaviour
 
 - At 768 px and below the side image is hidden, and each open item shows its own image above its text.
 - The titles are real buttons with `aria-expanded`. Arrow keys, Home and End move between the titles.
 - The script uses one delegated listener, so the element also works in the WPBakery front-end editor.
-- The plugin does not depend on the theme, only on WPBakery for the element. The shortcode works without WPBakery.
+- The plugin depends on no theme and no page builder. The block and the WPBakery element are added only where those editors are active.
+
+## Checks
+
+`php tests/run.php` in a site where the plugin is active: sanitizing of settings and items, CSS values, output and escaping. Not in the release zip.
+
+## Changelog
+
+### 0.5.0
+- Settings in pages and tabs: Behaviour, Layout, Style (Items, Title, Text, Image, Button), Custom.
+- Device values (desktop, tablet, mobile) for layout, image, title, text and items.
+- Item styles: Lines, Cards, Bordered, Minimal, None; plus and minus can be hidden.
+- Title and text typography; image size by aspect ratio or height, object-fit and position.
+- Button settings as Relevant Slider's: style, shape, size, icon, colors.
+- Color picker with an eyedropper and the theme's colors; a layout preview.
+- Image files picked by the browser (`sizes`); the Quality setting is gone.
+- Plugin icons.
+
+### 0.2.0
+- First version: its own admin menu, shortcode, block and WPBakery element.
+
+## Author
+
+Andrii Boiko

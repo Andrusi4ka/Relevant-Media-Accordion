@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Relevant Media Accordion: the list (the open item marked) and its picture. -->
+  <defs>
+    <linearGradient id="c-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14324d"/>
+      <stop offset="1" stop-color="#0b1f31"/>
+    </linearGradient>
+    <linearGradient id="c-img" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5cc8f2"/>
+      <stop offset="1" stop-color="#2271b1"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#c-bg)"/>
+  <!-- lines of the list -->
+  <rect x="40" y="70" width="6" height="56" rx="3" fill="#5cc8f2"/>
+  <rect x="58" y="72" width="62" height="10" rx="5" fill="#ffffff"/>
+  <rect x="58" y="92" width="50" height="6" rx="3" fill="#ffffff" opacity=".45"/>
+  <rect x="58" y="106" width="56" height="6" rx="3" fill="#ffffff" opacity=".45"/>
+  <rect x="58" y="150" width="62" height="8" rx="4" fill="#ffffff" opacity=".6"/>
+  <rect x="58" y="180" width="48" height="8" rx="4" fill="#ffffff" opacity=".6"/>
+  <!-- picture -->
+  <rect x="138" y="64" width="80" height="128" rx="16" fill="url(#c-img)"/>
+  <circle cx="194" cy="92" r="9" fill="#ffffff" opacity=".9"/>
+  <path d="M138 160 l26 -30 l20 22 l12 -12 l22 22 v14 a16 16 0 0 1 -16 16 h-48 a16 16 0 0 1 -16 -16 z" fill="#0b1f31" opacity=".55"/>
+</svg>

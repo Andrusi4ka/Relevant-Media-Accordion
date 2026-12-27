@@ -42,9 +42,9 @@
 	margin: 0;
 	padding: 0;
 	font-family: var(--wd-title-font, inherit);
-	font-weight: var(--wd-title-font-weight, 600);
-	font-size: clamp(1.08rem, 1.05rem + .35vw, 1.35rem);
-	line-height: 1.3;
+	font-weight: var(--rma-title-weight, var(--wd-title-font-weight, 600));
+	font-size: var(--rma-title-size, clamp(1.08rem, 1.05rem + .35vw, 1.35rem));
+	line-height: var(--rma-title-lh, 1.3);
 	letter-spacing: normal;
 	text-transform: none;
 	color: var(--rma-title);
@@ -153,32 +153,79 @@
 
 .rma-action { margin: 20px 0 0; }
 
-/* Fallback look when the theme has no WoodMart button classes. */
-.rma-btn--theme:not(.btn) {
+/* The button, as Relevant Slider's (Button page): styles, shapes and sizes as WoodMart's buttons,
+   its Theme Settings' typography where there is that theme. Empty colors: the accent. */
+.rma .rma-btn.rma-btn {
+	--rma-btn-c: var(--rma-btn, var(--rma-accent));
+	--rma-btn-c-hover: var(--rma-btn-hover, color-mix(in srgb, var(--rma-btn-c) 82%, #000));
 	display: inline-flex;
 	align-items: center;
-	padding: 12px 22px;
-	border-radius: 999px;
-	background: var(--rma-accent);
-	color: #fff;
-	font-weight: 600;
+	justify-content: center;
+	gap: .6em;
+	box-sizing: border-box;
+	max-width: 100%;
+	min-height: 42px;
+	padding: 5px 20px;
+	border: 0 solid var(--rma-btn-c);
+	border-radius: 0;
+	background: var(--rma-btn-c);
+	color: var(--rma-btn-text, #fff);
+	font-family: var(--btn-font-family, inherit);
+	font-size: 13px;
+	font-style: normal;
+	font-weight: var(--btn-font-weight, 600);
+	line-height: 1.2;
+	letter-spacing: normal;
+	text-align: center;
 	text-decoration: none;
+	text-shadow: none;
+	text-transform: var(--btn-transform, uppercase);
+	box-shadow: none;
+	cursor: pointer;
+	transition: color .25s ease, background-color .25s ease, border-color .25s ease;
 }
-.rma-btn--link {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	color: var(--rma-title);
-	font-weight: 600;
-	text-decoration: none;
+.rma .rma-btn.rma-btn:is(:hover, :focus-visible) {
+	border-color: var(--rma-btn-c-hover);
+	background: var(--rma-btn-c-hover);
+	color: var(--rma-btn-text-hover, var(--rma-btn-text, #fff));
 }
-.rma-btn--link::after {
-	content: "\2192";
-	color: var(--rma-accent);
-	transition: transform .25s var(--rma-ease);
+.rma .rma-btn.rma-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* The icon beside the text, in its color (an image as it is). */
+.rma .rma-btn .rma-btn__icon { flex: none; width: 1.35em; height: 1.35em; margin: 0; }
+.rma .rma-btn img.rma-btn__icon { object-fit: contain; }
+.rma .rma-btn .rma-btn__icon,
+.rma .rma-btn > span { transition: transform .25s ease; }
+.rma .rma-btn:is(:hover, :focus-visible) > .rma-btn__icon:last-child { transform: translateX(3px); }
+.rma .rma-btn:is(:hover, :focus-visible) > .rma-btn__icon:first-child { transform: translateX(-3px); }
+
+/* Shapes. */
+.rma .rma-btn.rma-btn--round { border-radius: 35px; }
+.rma .rma-btn.rma-btn--rounded { border-radius: 5px; }
+
+/* Sizes (Large and Extra large: desktop only, as the theme's). */
+.rma .rma-btn.rma-btn--extra-small { min-height: 28px; padding: 5px 10px; font-size: 11px; }
+.rma .rma-btn.rma-btn--small { min-height: 36px; padding: 5px 14px; font-size: 12px; }
+@media (min-width: 1025px) {
+	.rma .rma-btn.rma-btn--large { min-height: 48px; padding: 5px 28px; font-size: 14px; }
+	.rma .rma-btn.rma-btn--extra-large { min-height: 56px; padding: 5px 40px; font-size: 16px; }
 }
-.rma-btn--link:hover { color: var(--rma-accent); }
-.rma-btn--link:hover::after { transform: translateX(4px); }
+
+/* Styles: Bordered fills on hover; Link has no box, a line under it. */
+.rma .rma-btn.rma-btn--bordered { border-width: 2px; color: var(--rma-btn-text, var(--rma-btn-c)); }
+.rma .rma-btn.rma-btn--bordered:not(:hover, :focus-visible) { background: transparent; }
+.rma .rma-btn.rma-btn--bordered:is(:hover, :focus-visible) { color: var(--rma-btn-text-hover, #fff); }
+.rma .rma-btn.rma-btn--link {
+	min-height: 0;
+	padding: 0 0 3px;
+	border-bottom-width: 2px;
+	background: transparent;
+	color: var(--rma-btn-text, var(--rma-title));
+}
+.rma .rma-btn.rma-btn--link:is(:hover, :focus-visible) {
+	background: transparent;
+	color: var(--rma-btn-text-hover, var(--rma-btn-c-hover));
+}
 
 /* ---------- Image ---------- */
 .rma-media { min-width: 0; }
@@ -186,20 +233,11 @@
 
 .rma-media-frame {
 	position: relative;
-	aspect-ratio: 4 / 3;
+	aspect-ratio: var(--rma-aspect, 4 / 3);
 	overflow: hidden;
 	border-radius: var(--rma-radius);
 	background: color-mix(in srgb, var(--rma-accent) 8%, #f4f6f7);
 }
-.rma--ratio-1-1  .rma-media-frame { aspect-ratio: 1 / 1; }
-.rma--ratio-3-2  .rma-media-frame { aspect-ratio: 3 / 2; }
-.rma--ratio-16-9 .rma-media-frame { aspect-ratio: 16 / 9; }
-.rma--ratio-3-4  .rma-media-frame { aspect-ratio: 3 / 4; }
-
-/* "Fill": the image column is as tall as the list. */
-.rma--ratio-fill { align-items: stretch; }
-.rma--ratio-fill .rma-media { position: relative; top: auto; }
-.rma--ratio-fill .rma-media-frame { aspect-ratio: auto; height: 100%; min-height: 360px; }
 
 .rma-media-item {
 	position: absolute;
@@ -217,7 +255,10 @@
 	height: 100%;
 	max-width: none;
 	object-fit: cover;
+	object-position: var(--rma-object-position, center center);
 }
+.rma--fit-contain .rma-media-item img,
+.rma--fit-contain .rma-inline-media img { object-fit: contain; }
 .rma-media-empty { display: block; width: 100%; height: 100%; }
 
 /* Image inside the item is for small screens only. */
@@ -233,7 +274,7 @@
 	.rma-media { display: none; }
 	.rma-inline-media {
 		display: block;
-		aspect-ratio: 4 / 3;
+		aspect-ratio: var(--rma-aspect, 4 / 3);
 		overflow: hidden;
 		border-radius: var(--rma-radius);
 	}
@@ -245,3 +286,118 @@
 	.rma { --rma-speed: 0s; }
 	.rma-media-item, .rma-body { transition: none; }
 }
+
+/* ---------- Tablet (769–1024px): its own layout, else the desktop's ---------- */
+@media (min-width: 769px) and (max-width: 1024px) {
+	.rma { grid-template-columns: var(--rma-list-t, var(--rma-list)) minmax(0, 1fr); gap: var(--rma-gap-t, var(--rma-gap)); }
+	.rma.rma--img-left { grid-template-columns: minmax(0, 1fr) var(--rma-list-t, var(--rma-list)); }
+	.rma.rma--img-t-right { grid-template-columns: var(--rma-list-t, var(--rma-list)) minmax(0, 1fr); }
+	.rma.rma--img-t-right .rma-media { order: 0; }
+	.rma.rma--img-t-left { grid-template-columns: minmax(0, 1fr) var(--rma-list-t, var(--rma-list)); }
+	.rma.rma--img-t-left .rma-media { order: -1; }
+}
+
+/* ---------- The image on tablet and mobile: their own frame, else the larger device's ---------- */
+@media (max-width: 1024px) {
+	.rma { --rma-aspect-tab: var(--rma-aspect-t, var(--rma-aspect, 4 / 3)); --rma-object-position-tab: var(--rma-object-position-t, var(--rma-object-position, center center)); --rma-radius-tab: var(--rma-radius-t, var(--rma-radius)); }
+	.rma .rma-media-frame { aspect-ratio: var(--rma-aspect-tab); border-radius: var(--rma-radius-tab); }
+	.rma .rma-media-item img { object-position: var(--rma-object-position-tab); }
+}
+@media (max-width: 768.98px) {
+	.rma .rma-inline-media { aspect-ratio: var(--rma-aspect-m, var(--rma-aspect-tab)); border-radius: var(--rma-radius-m, var(--rma-radius-tab)); }
+	.rma .rma-inline-media img { object-position: var(--rma-object-position-m, var(--rma-object-position-tab)); }
+}
+
+/* ---------- Size "Custom": a height instead of an aspect ratio (400px by default) ---------- */
+.rma.rma--frame-custom .rma-media-frame { aspect-ratio: auto; height: var(--rma-height, 400px); }
+@media (max-width: 1024px) {
+	.rma.rma--frame-custom .rma-media-frame { height: var(--rma-height-t, var(--rma-height, 400px)); }
+}
+@media (max-width: 768.98px) {
+	.rma.rma--frame-custom .rma-inline-media { aspect-ratio: auto; height: var(--rma-height-m, var(--rma-height-t, var(--rma-height, 400px))); }
+}
+
+/* The title's size on tablet and mobile: its own, else the larger device's. */
+@media (max-width: 1024px) {
+	.rma .rma-heading { font-size: var(--rma-title-size-t, var(--rma-title-size, clamp(1.08rem, 1.05rem + .35vw, 1.35rem))); line-height: var(--rma-title-lh-t, var(--rma-title-lh, 1.3)); }
+}
+@media (max-width: 768.98px) {
+	.rma .rma-heading { font-size: var(--rma-title-size-m, var(--rma-title-size-t, var(--rma-title-size, clamp(1.08rem, 1.05rem + .35vw, 1.35rem)))); line-height: var(--rma-title-lh-m, var(--rma-title-lh-t, var(--rma-title-lh, 1.3))); }
+}
+
+/* ---------- The text: font, weight, size and line height (each the theme's when not set) ---------- */
+.rma .rma-text {
+	font-family: var(--rma-text-font, inherit);
+	font-weight: var(--rma-text-weight, inherit);
+	font-size: var(--rma-text-size, inherit);
+	line-height: var(--rma-text-lh, inherit);
+}
+@media (max-width: 1024px) {
+	.rma .rma-text { font-size: var(--rma-text-size-t, var(--rma-text-size, inherit)); line-height: var(--rma-text-lh-t, var(--rma-text-lh, inherit)); }
+}
+@media (max-width: 768.98px) {
+	.rma .rma-text { font-size: var(--rma-text-size-m, var(--rma-text-size-t, var(--rma-text-size, inherit))); line-height: var(--rma-text-lh-m, var(--rma-text-lh-t, var(--rma-text-lh, inherit))); }
+}
+
+/* ---------- Item style: Lines (above), Cards, Bordered, Minimal ---------- */
+.rma--items-cards .rma-list,
+.rma--items-bordered .rma-list,
+.rma--items-minimal .rma-list { display: flex; flex-direction: column; border: 0; }
+.rma--items-cards .rma-list,
+.rma--items-bordered .rma-list { gap: var(--rma-item-gap, 10px); }
+
+/* Cards: each item on a light background; the open one lighter, lifted a little. */
+.rma--items-cards .rma-item {
+	padding: 0 22px;
+	border: 0;
+	border-radius: var(--rma-item-radius, 8px);
+	background: var(--rma-item-bg, color-mix(in srgb, var(--rma-accent) 6%, #f5f6f7));
+	transition: background .3s ease, box-shadow .3s ease;
+}
+.rma--items-cards .rma-item.is-open { background: var(--rma-item-bg-open, #fff); box-shadow: 0 8px 28px rgba(0, 0, 0, .07); }
+.rma--items-cards .rma-item::before,
+.rma--items-bordered .rma-item::before { display: none; }
+
+/* Bordered: a thin frame round each item; the open one's in the accent. */
+.rma--items-bordered .rma-item {
+	padding: 0 22px;
+	border: 1px solid var(--rma-item-border, var(--rma-border));
+	border-radius: var(--rma-item-radius, 8px);
+	transition: border-color .3s ease;
+}
+.rma--items-bordered .rma-item.is-open { border-color: var(--rma-accent); }
+
+/* Minimal: no lines; the open item has an accent bar on its left. */
+.rma--items-minimal .rma-item { padding-left: 20px; border: 0; }
+.rma--items-minimal .rma-item::before {
+	top: 0; bottom: 0;
+	width: 3px; height: auto;
+	border-radius: 3px;
+	transform: scaleY(0);
+	transform-origin: center top;
+}
+.rma--items-minimal .rma-item.is-open::before { transform: scaleY(1); }
+
+@media (max-width: 768.98px) {
+	.rma--items-cards .rma-item,
+	.rma--items-bordered .rma-item { padding: 0 16px; }
+	.rma--items-minimal .rma-item { padding-left: 14px; }
+}
+
+/* None: a plain list, no lines, frames, backgrounds or bars. */
+.rma--items-none .rma-list,
+.rma--items-none .rma-item { border: 0; }
+.rma--items-none .rma-item::before { display: none; }
+
+/* Cards and Bordered: their radius and space on tablet and mobile, else the larger device's. */
+@media (max-width: 1024px) {
+	.rma--items-cards .rma-list, .rma--items-bordered .rma-list { gap: var(--rma-item-gap-t, var(--rma-item-gap, 10px)); }
+	.rma--items-cards .rma-item, .rma--items-bordered .rma-item { border-radius: var(--rma-item-radius-t, var(--rma-item-radius, 8px)); }
+}
+@media (max-width: 768.98px) {
+	.rma--items-cards .rma-list, .rma--items-bordered .rma-list { gap: var(--rma-item-gap-m, var(--rma-item-gap-t, var(--rma-item-gap, 10px))); }
+	.rma--items-cards .rma-item, .rma--items-bordered .rma-item { border-radius: var(--rma-item-radius-m, var(--rma-item-radius-t, var(--rma-item-radius, 8px))); }
+}
+
+/* Plus and minus switched off. */
+.rma--no-sign .rma-chevron { display: none; }

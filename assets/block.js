@@ -9,6 +9,9 @@
 	var c = wp.components;
 	var ServerSideRender = wp.serverSideRender;
 
+	// The plugin's icon (assets/element-icon.svg), in the inserter and the placeholder.
+	var blockIcon = data.icon ? el('img', { src: data.icon, alt: '', width: 24, height: 24, style: { borderRadius: '5px' } }) : 'list-view';
+
 	var options = [{ value: 0, label: __('Choose an accordion…', 'relevant-media-accordion') }].concat(data.accordions);
 
 	function picker(props) {
@@ -22,6 +25,7 @@
 	}
 
 	wp.blocks.registerBlockType('relevant/media-accordion', {
+		icon: blockIcon,
 		edit: function (props) {
 			var id = props.attributes.id;
 			var blockProps = be.useBlockProps();
@@ -38,7 +42,7 @@
 				id
 					? el(ServerSideRender, { block: 'relevant/media-accordion', attributes: props.attributes })
 					: el(c.Placeholder, {
-						icon: 'list-view',
+						icon: blockIcon,
 						label: __('Media Accordion', 'relevant-media-accordion'),
 						instructions: data.accordions.length
 							? __('Choose which accordion to show. Edit its items under Media Accordion in the admin menu.', 'relevant-media-accordion')

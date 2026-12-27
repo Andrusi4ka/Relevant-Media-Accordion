@@ -2,24 +2,24 @@
 /**
  * Plugin Name: Relevant Media Accordion
  * Description: Accordion list with title, icon, text and button on one side and an image that follows the open item on the other. Made under its own admin menu; works with any theme and editor (shortcode, block, WPBakery element).
- * Version: 0.2.0
+ * Version: 0.5.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: relevant-media-accordion
  * License: GPL-3.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
- * Author: Relevant AS
- * Author URI: https://relevant.no/
+ * Author: Andrii Boiko
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'RMA_VERSION', '0.2.0' );
+define( 'RMA_VERSION', '0.5.0' );
 define( 'RMA_FILE', __FILE__ );
 define( 'RMA_DIR', __DIR__ );
 
 require_once RMA_DIR . '/includes/helpers.php';
 require_once RMA_DIR . '/includes/icons.php';
+require_once RMA_DIR . '/includes/palette.php';
 require_once RMA_DIR . '/includes/data.php';
 require_once RMA_DIR . '/includes/render.php';
 require_once RMA_DIR . '/includes/admin.php';

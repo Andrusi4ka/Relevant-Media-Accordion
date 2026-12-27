@@ -1,0 +1,131 @@
+<?php
+/**
+ * Checks of the plugin's sanitizing and output, run inside a WordPress site where it is active:
+ *   php tests/run.php
+ * Not in the release zip (.gitattributes). Exit code 1 when a check fails.
+ */
+
+if ( 'cli' !== PHP_SAPI ) {
+	exit;
+}
+
+$_SERVER['HTTP_HOST']   = isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : 'localhost';
+$_SERVER['REQUEST_URI'] = '/';
+require dirname( __DIR__, 4 ) . '/wp-load.php';
+
+if ( ! function_exists( 'rma_render_accordion' ) ) {
+	fwrite( STDERR, "Relevant Media Accordion is not active on this site.\n" );
+	exit( 1 );
+}
+
+$failed = 0;
+$passed = 0;
+
+function rma_t( $name, $ok ) {
+	global $failed, $passed;
+	if ( $ok ) {
+		$passed++;
+		return;
+	}
+	$failed++;
+	echo "FAIL  $name\n";
+}
+
+/* ---------- CSS values ---------- */
+
+rma_t( 'length: a bare number is px', '40px' === rma_css_length( '40' ) );
+rma_t( 'length: units kept', '3rem' === rma_css_length( '3rem' ) && '5%' === rma_css_length( '5%' ) && '4vw' === rma_css_length( '4vw' ) );
+rma_t( 'length: negative refused', '' === rma_css_length( '-5' ) && '' === rma_css_length( '-5px' ) );
+rma_t( 'length: exponent refused', '' === rma_css_length( '1e5' ) );
+rma_t( 'length: CSS injection refused', '' === rma_css_length( '10px;background:red' ) && '' === rma_css_length( 'calc(1px)' ) );
+rma_t( 'aspect: forms', '16/9' === rma_css_aspect( '16/9' ) && '16/9' === rma_css_aspect( '16:9' ) && '16/9' === rma_css_aspect( '16 / 9' ) && '1.5' === rma_css_aspect( '1.5' ) );
+rma_t( 'aspect: zero and text refused', '' === rma_css_aspect( '0/9' ) && '' === rma_css_aspect( 'wide' ) && '' === rma_css_aspect( '16/9;x' ) );
+rma_t( 'color: hex and rgba', '#f44250' === rma_css_color( '#f44250' ) && 'rgba(0, 0, 0, 0.12)' === rma_css_color( 'rgba(0, 0, 0, 0.12)' ) );
+rma_t( 'color: injection refused', '' === rma_css_color( 'red;background:url(x)' ) && '' === rma_css_color( '#fff}body{' ) );
+
+/* ---------- Settings ---------- */
+
+$d = rma_settings_defaults();
+$s = rma_sanitize_settings( array() );
+rma_t( 'settings: every default key', array_keys( $d ) === array_keys( $s ) );
+rma_t( 'settings: defaults kept when nothing sent', 'yes' === $s['show_sign'] && 'lines' === $s['item_style'] && 'h3' === $s['title_tag'] );
+
+$s = rma_sanitize_settings( array(
+	'title_tag'         => 'script',
+	'item_style'        => 'cards',
+	'title_weight'      => '700',
+	'text_weight'       => '650',
+	'image_radius'      => '12',
+	'title_size'        => '1.5rem',
+	'title_line_height' => '1,4',
+	'text_line_height'  => '28px',
+	'accent_color'      => '#0ebac5',
+	'item_bg'           => 'javascript:alert(1)',
+	'gap'               => '4%',
+	'image_aspect'      => '21:9',
+	'el_class'          => 'one two"><script>',
+	'open_first'        => '',
+) );
+rma_t( 'settings: tag outside the list falls back', 'h3' === $s['title_tag'] );
+rma_t( 'settings: choice kept', 'cards' === $s['item_style'] );
+rma_t( 'settings: font weight saved (strings)', '700' === $s['title_weight'] );
+rma_t( 'settings: unknown weight refused', '' === $s['text_weight'] );
+rma_t( 'settings: radius in px', '12px' === $s['image_radius'] );
+rma_t( 'settings: font size px only', '' === $s['title_size'] );
+rma_t( 'settings: line height, comma to dot', '1.4' === $s['title_line_height'] && '28px' === $s['text_line_height'] );
+rma_t( 'settings: colors', '#0ebac5' === $s['accent_color'] && '' === $s['item_bg'] );
+rma_t( 'settings: gap and aspect', '4%' === $s['gap'] && '21/9' === $s['image_aspect'] );
+rma_t( 'settings: class names cleaned', false === strpos( $s['el_class'], '<' ) && false === strpos( $s['el_class'], '"' ) );
+rma_t( 'settings: a switch sent off stays off', '' === $s['open_first'] );
+
+$s = rma_sanitize_settings( array( 'image_ratio' => '16-9', 'button_style' => 'theme' ) );
+rma_t( 'settings: old ratio migrates', '16/9' === $s['image_aspect'] );
+rma_t( 'settings: old button style migrates', 'flat' === $s['button_style'] );
+
+/* ---------- Items ---------- */
+
+$items = rma_sanitize_items( array(
+	array(
+		'title'   => 'Slåtterøy <b>fyr</b> <script>alert(1)</script>',
+		'text'    => '<p>Ok</p><script>alert(1)</script><img src=x onerror=alert(1)>',
+		'btn_url' => 'javascript:alert(1)',
+		'icon'    => 'nope',
+		'image'   => '12abc',
+	),
+	array( 'title' => '', 'text' => '', 'image' => 0 ),
+	'not an item',
+) );
+rma_t( 'items: empty row and junk dropped', 1 === count( $items ) );
+rma_t( 'items: title is plain text', false === strpos( $items[0]['title'], '<' ) );
+rma_t( 'items: script removed from text', false === stripos( $items[0]['text'], '<script' ) && false === stripos( $items[0]['text'], 'onerror' ) );
+rma_t( 'items: javascript link refused', '' === $items[0]['btn_url'] );
+rma_t( 'items: unknown icon refused', '' === $items[0]['icon'] );
+rma_t( 'items: image id is a number', 12 === $items[0]['image'] );
+
+/* ---------- Output ---------- */
+
+$items = array(
+	array( 'title' => 'A & <B>', 'text' => 'Text', 'btn_url' => 'https://example.com/', 'btn_text' => 'Go' ),
+	array( 'title' => 'Second', 'text' => 'More' ),
+);
+$html = rma_render_accordion( $items, rma_sanitize_settings( array( 'item_style' => 'bordered', 'show_sign' => '', 'image_frame' => 'custom', 'image_height' => '480px', 'title_tag' => 'h2' ) ) );
+rma_t( 'render: title escaped', false !== strpos( $html, 'A &amp; &lt;B&gt;' ) );
+rma_t( 'render: classes', false !== strpos( $html, 'rma--items-bordered' ) && false !== strpos( $html, 'rma--no-sign' ) && false !== strpos( $html, 'rma--frame-custom' ) );
+rma_t( 'render: variables', false !== strpos( $html, '--rma-height:480px' ) );
+rma_t( 'render: tag', false !== strpos( $html, '<h2 class="rma-heading">' ) );
+rma_t( 'render: one button, only with a link', 1 === substr_count( $html, 'class="rma-btn' ) );
+rma_t( 'render: accessible trigger', false !== strpos( $html, 'aria-expanded="false"' ) && false !== strpos( $html, 'role="region"' ) );
+rma_t( 'render: nothing without items', '' === rma_render_accordion( array(), array() ) );
+
+/* ---------- Saved accordions ---------- */
+
+$draft = wp_insert_post( array( 'post_type' => 'rma_accordion', 'post_status' => 'draft', 'post_title' => 'rma test draft' ) );
+update_post_meta( $draft, '_rma_items', array( array( 'title' => 'Hidden' ) ) );
+rma_t( 'saved: a draft does not show', null === rma_get_saved( $draft ) && '' === rma_shortcode( array( 'id' => $draft ) ) );
+wp_update_post( array( 'ID' => $draft, 'post_status' => 'publish' ) );
+rma_t( 'saved: published shows', false !== strpos( rma_shortcode( array( 'id' => $draft ) ), 'Hidden' ) );
+wp_delete_post( $draft, true );
+rma_t( 'saved: other post types refused', null === rma_get_saved( (int) get_option( 'page_on_front' ) ?: 1 ) );
+
+echo "$passed passed, $failed failed\n";
+exit( $failed ? 1 : 0 );

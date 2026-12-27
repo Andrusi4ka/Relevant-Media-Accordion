@@ -51,17 +51,23 @@ function rma_css_color( $value ) {
 	return '';
 }
 
-/** A CSS length such as 12px, 1.5rem or 40%; a bare number is taken as px. */
+/** An aspect ratio as CSS: "16/9", "16:9", "16 / 9" or one number ("1.5"); else empty. */
+function rma_css_aspect( $value ) {
+	$value = trim( (string) $value );
+	if ( preg_match( '/^(\d+(?:\.\d+)?)\s*[\/:]\s*(\d+(?:\.\d+)?)$/', $value, $m ) && (float) $m[1] > 0 && (float) $m[2] > 0 ) {
+		return ( $m[1] + 0 ) . '/' . ( $m[2] + 0 );
+	}
+	if ( is_numeric( $value ) && (float) $value > 0 ) {
+		return (string) ( $value + 0 );
+	}
+	return '';
+}
+
+/** A CSS length such as 12px, 1.5rem or 40%; a bare number is taken as px. Never negative. */
 function rma_css_length( $value ) {
 	$value = trim( (string) $value );
-	if ( '' === $value ) {
-		return '';
-	}
-	if ( is_numeric( $value ) ) {
-		return (float) $value . 'px';
-	}
-	if ( preg_match( '/^\d+(\.\d+)?(px|rem|em|%|vw|vh)$/', $value ) ) {
-		return $value;
+	if ( preg_match( '/^(\d+(?:\.\d+)?)(px|rem|em|%|vw|vh)?$/', $value, $m ) ) {
+		return ( $m[1] + 0 ) . ( isset( $m[2] ) && '' !== $m[2] ? $m[2] : 'px' );
 	}
 	return '';
 }

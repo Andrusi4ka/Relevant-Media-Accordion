@@ -49,5 +49,6 @@ add_action( 'enqueue_block_editor_assets', function () {
 		'accordions' => $options,
 		'newUrl'     => admin_url( 'post-new.php?post_type=rma_accordion' ),
 		'editUrl'    => admin_url( 'post.php?action=edit&post=' ),
+		'icon'       => plugins_url( 'assets/element-icon.svg', RMA_FILE ),
 	) ) . ';', 'before' );
 } );

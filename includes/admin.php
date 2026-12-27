@@ -23,7 +23,8 @@ add_action( 'init', function () {
 		'show_ui'      => true,
 		'show_in_rest' => false,
 		'supports'     => array( 'title' ),
-		'menu_icon'    => 'dashicons-list-view',
+		// The plugin's icon, in one color (assets/menu-icon.svg): WordPress paints it as its dashicons.
+		'menu_icon'    => 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( RMA_DIR . '/assets/menu-icon.svg' ) ), // phpcs:ignore WordPress.WP.AlternativeFunctions,WordPress.PHP.DiscouragedPHPFunctions
 		'rewrite'      => false,
 	) );
 } );
@@ -35,7 +36,7 @@ add_filter( 'enter_title_here', function ( $text, $post ) {
 add_action( 'add_meta_boxes_rma_accordion', function () {
 	add_meta_box( 'rma-items', __( 'Items', 'relevant-media-accordion' ), 'rma_items_box', 'rma_accordion', 'normal', 'high' );
 	add_meta_box( 'rma-settings', __( 'Settings', 'relevant-media-accordion' ), 'rma_settings_box', 'rma_accordion', 'normal', 'default' );
-	add_meta_box( 'rma-embed', __( 'Insert on a page', 'relevant-media-accordion' ), 'rma_embed_box', 'rma_accordion', 'side', 'default' );
+	add_meta_box( 'rma-embed', __( 'Shortcode', 'relevant-media-accordion' ), 'rma_embed_box', 'rma_accordion', 'side', 'high' );
 } );
 
 /* ---------------------------------------------------------------- Items */
@@ -46,13 +47,14 @@ function rma_items_box( $post ) {
 	$items = is_array( $items ) && $items ? $items : array( rma_item_defaults() );
 
 	echo '<div class="rma-admin" data-rma-admin>';
+	echo '<p class="rma-help rma-items-intro">' . esc_html__( 'Each item is one title of the accordion. Click an item to edit it, drag it by its handle to change the order. Text, button, icon and image are all optional.', 'relevant-media-accordion' ) . '</p>';
 	echo '<ol class="rma-rows" data-rma-rows>';
 	foreach ( $items as $i => $item ) {
 		rma_item_row( $i, wp_parse_args( $item, rma_item_defaults() ) );
 	}
 	echo '</ol>';
 	echo '<p class="rma-rows-actions"><button type="button" class="button button-primary" data-rma-add><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span> ' . esc_html__( 'Add item', 'relevant-media-accordion' ) . '</button>'
-		. ' <span class="description">' . esc_html__( 'Drag the items by their handle to change the order.', 'relevant-media-accordion' ) . '</span></p>';
+		. '</p>';
 	echo '<script type="text/html" id="tmpl-rma-row">';
 	rma_item_row( '__i__', rma_item_defaults() );
 	echo '</script>';
@@ -64,60 +66,76 @@ function rma_item_row( $i, $item ) {
 	$name  = function ( $key ) use ( $i ) {
 		return 'rma_items[' . $i . '][' . $key . ']';
 	};
-	$title = '' !== $item['title'] ? $item['title'] : __( 'New item', 'relevant-media-accordion' );
+	$plain = trim( wp_strip_all_tags( $item['title'] ) );
+	$title = '' !== $plain ? $plain : __( 'New item', 'relevant-media-accordion' );
+	$thumb = $item['image'] ? wp_get_attachment_image_url( absint( $item['image'] ), 'thumbnail' ) : '';
 	?>
-	<li class="rma-row<?php echo '__i__' === $i ? ' is-open' : ''; ?>" data-rma-row>
+	<li class="rma-row" data-rma-row>
 		<div class="rma-row-head">
 			<span class="rma-handle dashicons dashicons-move" title="<?php esc_attr_e( 'Drag to reorder', 'relevant-media-accordion' ); ?>" aria-hidden="true"></span>
 			<span class="rma-row-no"></span>
-			<button type="button" class="rma-row-title" data-rma-toggle aria-expanded="<?php echo '__i__' === $i ? 'true' : 'false'; ?>"><?php echo esc_html( $title ); ?></button>
+			<span class="rma-row-thumb" data-rma-thumb><?php if ( $thumb ) : ?><img src="<?php echo esc_url( $thumb ); ?>" alt=""><?php endif; ?></span>
+			<button type="button" class="rma-row-title" data-rma-toggle aria-expanded="false"><?php echo esc_html( $title ); ?></button>
 			<span class="rma-row-tools">
-				<button type="button" class="button-link" data-rma-duplicate><?php esc_html_e( 'Duplicate', 'relevant-media-accordion' ); ?></button>
-				<button type="button" class="button-link button-link-delete" data-rma-remove><?php esc_html_e( 'Remove', 'relevant-media-accordion' ); ?></button>
+				<button type="button" class="rma-tool" data-rma-duplicate title="<?php esc_attr_e( 'Duplicate', 'relevant-media-accordion' ); ?>"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( 'Duplicate', 'relevant-media-accordion' ); ?></span></button>
+				<button type="button" class="rma-tool rma-tool--delete" data-rma-remove title="<?php esc_attr_e( 'Remove', 'relevant-media-accordion' ); ?>"><span class="dashicons dashicons-trash" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( 'Remove', 'relevant-media-accordion' ); ?></span></button>
 			</span>
 		</div>
 		<div class="rma-row-body">
 			<div class="rma-fields">
 				<div class="rma-col">
-					<p class="rma-field">
-						<label><?php esc_html_e( 'Title', 'relevant-media-accordion' ); ?></label>
-						<input type="text" class="widefat" name="<?php echo esc_attr( $name( 'title' ) ); ?>" value="<?php echo esc_attr( $item['title'] ); ?>" data-rma-title-input>
-					</p>
-					<p class="rma-field">
-						<label><?php esc_html_e( 'Text', 'relevant-media-accordion' ); ?></label>
-						<textarea class="widefat" rows="5" name="<?php echo esc_attr( $name( 'text' ) ); ?>"><?php echo esc_textarea( $item['text'] ); ?></textarea>
-						<span class="description"><?php esc_html_e( 'An empty line starts a new paragraph. Basic HTML (links, bold, lists) is allowed.', 'relevant-media-accordion' ); ?></span>
-					</p>
-					<div class="rma-field rma-field--pair">
-						<p>
-							<label><?php esc_html_e( 'Button text', 'relevant-media-accordion' ); ?></label>
-							<input type="text" class="widefat" name="<?php echo esc_attr( $name( 'btn_text' ) ); ?>" value="<?php echo esc_attr( $item['btn_text'] ); ?>" placeholder="<?php esc_attr_e( 'Read more', 'relevant-media-accordion' ); ?>">
-						</p>
-						<p>
-							<label><?php esc_html_e( 'Button link', 'relevant-media-accordion' ); ?></label>
-							<input type="url" class="widefat" name="<?php echo esc_attr( $name( 'btn_url' ) ); ?>" value="<?php echo esc_attr( $item['btn_url'] ); ?>" placeholder="https://">
-						</p>
+					<div class="rma-block">
+						<p class="rma-subheading"><?php esc_html_e( 'Content', 'relevant-media-accordion' ); ?></p>
+						<div class="rma-field">
+							<label for="rma-title-<?php echo esc_attr( $i ); ?>"><?php esc_html_e( 'Title', 'relevant-media-accordion' ); ?></label>
+							<input type="text" class="widefat" id="rma-title-<?php echo esc_attr( $i ); ?>" name="<?php echo esc_attr( $name( 'title' ) ); ?>" value="<?php echo esc_attr( $plain ); ?>" data-rma-title-input>
+						</div>
+						<div class="rma-field">
+							<label for="rma-text-<?php echo esc_attr( $i ); ?>"><?php esc_html_e( 'Text', 'relevant-media-accordion' ); ?></label>
+							<textarea class="widefat rma-editor-source" rows="6" id="rma-text-<?php echo esc_attr( $i ); ?>" name="<?php echo esc_attr( $name( 'text' ) ); ?>" data-rma-editor="text"><?php echo esc_textarea( $item['text'] ); ?></textarea>
+						</div>
 					</div>
-					<p class="rma-field rma-check">
-						<label><input type="checkbox" name="<?php echo esc_attr( $name( 'btn_new_tab' ) ); ?>" value="1" <?php checked( '1', $item['btn_new_tab'] ); ?>> <?php esc_html_e( 'Open the link in a new tab', 'relevant-media-accordion' ); ?></label>
-						<span class="description"><?php esc_html_e( 'No link: no button.', 'relevant-media-accordion' ); ?></span>
-					</p>
-					<div class="rma-field">
-						<label><?php esc_html_e( 'Icon', 'relevant-media-accordion' ); ?></label>
-						<select name="<?php echo esc_attr( $name( 'icon_type' ) ); ?>" data-rma-icon-type>
-							<option value="none" <?php selected( 'none', $item['icon_type'] ); ?>><?php esc_html_e( 'No icon', 'relevant-media-accordion' ); ?></option>
-							<option value="builtin" <?php selected( 'builtin', $item['icon_type'] ); ?>><?php esc_html_e( 'From the icon set', 'relevant-media-accordion' ); ?></option>
-							<option value="image" <?php selected( 'image', $item['icon_type'] ); ?>><?php esc_html_e( 'My own SVG or image', 'relevant-media-accordion' ); ?></option>
-							<?php if ( 'fontawesome' === $item['icon_type'] ) : ?>
-								<option value="fontawesome" selected><?php esc_html_e( 'WPBakery icon library', 'relevant-media-accordion' ); ?></option>
-							<?php endif; ?>
-						</select>
-						<input type="hidden" name="<?php echo esc_attr( $name( 'icon_fontawesome' ) ); ?>" value="<?php echo esc_attr( $item['icon_fontawesome'] ); ?>">
+
+					<div class="rma-block">
+						<p class="rma-subheading"><?php esc_html_e( 'Button', 'relevant-media-accordion' ); ?>
+							<?php rma_tip( __( 'No link: no button. Its look: Settings, Style, Button.', 'relevant-media-accordion' ) ); ?>
+						</p>
+						<div class="rma-field-group">
+							<div class="rma-field">
+								<label><?php esc_html_e( 'Text', 'relevant-media-accordion' ); ?></label>
+								<input type="text" class="widefat" name="<?php echo esc_attr( $name( 'btn_text' ) ); ?>" value="<?php echo esc_attr( $item['btn_text'] ); ?>" placeholder="<?php esc_attr_e( 'Read more', 'relevant-media-accordion' ); ?>">
+							</div>
+							<div class="rma-field">
+								<label><?php esc_html_e( 'Link', 'relevant-media-accordion' ); ?></label>
+								<input type="url" class="widefat" name="<?php echo esc_attr( $name( 'btn_url' ) ); ?>" value="<?php echo esc_attr( $item['btn_url'] ); ?>" placeholder="https://">
+							</div>
+						</div>
+						<div class="rma-field">
+							<label class="rma-switch"><input type="checkbox" name="<?php echo esc_attr( $name( 'btn_new_tab' ) ); ?>" value="1" <?php checked( '1', $item['btn_new_tab'] ); ?>> <?php esc_html_e( 'Open in a new tab', 'relevant-media-accordion' ); ?></label>
+						</div>
+					</div>
+
+					<div class="rma-block">
+						<p class="rma-subheading"><?php esc_html_e( 'Icon', 'relevant-media-accordion' ); ?></p>
+						<div class="rma-field">
+							<?php
+							$types = array(
+								'none'    => __( 'None', 'relevant-media-accordion' ),
+								'builtin' => __( 'Icon set', 'relevant-media-accordion' ),
+								'image'   => __( 'Own SVG or image', 'relevant-media-accordion' ),
+							);
+							if ( 'fontawesome' === $item['icon_type'] ) {
+								$types['fontawesome'] = __( 'WPBakery library', 'relevant-media-accordion' );
+							}
+							rma_segmented( $name( 'icon_type' ), $types, $item['icon_type'], 'data-rma-icon-type' );
+							?>
+							<input type="hidden" name="<?php echo esc_attr( $name( 'icon_fontawesome' ) ); ?>" value="<?php echo esc_attr( $item['icon_fontawesome'] ); ?>">
+						</div>
 						<div class="rma-icon-grid" data-rma-icon-panel="builtin">
 							<?php foreach ( rma_icons() as $key => $icon ) : ?>
 								<label class="rma-icon-choice" title="<?php echo esc_attr( $icon[0] ); ?>">
 									<input type="radio" name="<?php echo esc_attr( $name( 'icon' ) ); ?>" value="<?php echo esc_attr( $key ); ?>" <?php checked( $key, $item['icon'] ); ?>>
-									<span><?php echo rma_icon_svg( $key ); // phpcs:ignore WordPress.Security.EscapeOutput -- fixed markup ?></span>
+									<span><?php echo rma_icon_svg( $key ); // phpcs:ignore WordPress.Security.EscapeOutput -- fixed markup ?><span class="screen-reader-text"><?php echo esc_html( $icon[0] ); ?></span></span>
 								</label>
 							<?php endforeach; ?>
 						</div>
@@ -126,9 +144,13 @@ function rma_item_row( $i, $item ) {
 						</div>
 					</div>
 				</div>
+
 				<div class="rma-col rma-col--image">
-					<label><?php esc_html_e( 'Image', 'relevant-media-accordion' ); ?></label>
-					<?php rma_media_field( $name( 'image' ), $item['image'], 'image' ); ?>
+					<div class="rma-block">
+						<p class="rma-subheading"><?php esc_html_e( 'Image', 'relevant-media-accordion' ); ?></p>
+						<?php rma_media_field( $name( 'image' ), $item['image'], 'image' ); ?>
+						<p class="rma-help"><?php esc_html_e( 'Shown beside the list while this item is open.', 'relevant-media-accordion' ); ?></p>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -136,16 +158,25 @@ function rma_item_row( $i, $item ) {
 	<?php
 }
 
-/** A media library picker: hidden ID, preview, choose and remove buttons. */
+/** Buttons over a radio group, as Relevant Slider's segmented controls. */
+function rma_segmented( $name, $options, $value, $attr = '' ) {
+	echo '<div class="rma-segmented" role="radiogroup"' . ( $attr ? ' ' . esc_attr( $attr ) : '' ) . '>';
+	foreach ( $options as $key => $label ) {
+		echo '<label class="rma-segmented__btn"><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $key ) . '"' . checked( (string) $key, (string) $value, false ) . '><span>' . esc_html( $label ) . '</span></label>';
+	}
+	echo '</div>';
+}
+
+/** A media library picker: hidden ID, preview, change and remove. */
 function rma_media_field( $name, $id, $kind ) {
 	$id  = absint( $id );
 	$src = $id ? wp_get_attachment_image_url( $id, 'image' === $kind ? 'medium_large' : 'thumbnail' ) : '';
 	?>
 	<div class="rma-media-field rma-media-field--<?php echo esc_attr( $kind ); ?><?php echo $src ? ' has-image' : ''; ?>" data-rma-media="<?php echo esc_attr( $kind ); ?>">
 		<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo $id ? esc_attr( $id ) : ''; ?>" data-rma-media-id>
-		<button type="button" class="rma-media-preview" data-rma-media-choose aria-label="<?php esc_attr_e( 'Choose image', 'relevant-media-accordion' ); ?>">
+		<button type="button" class="rma-media-preview" data-rma-media-choose>
 			<?php if ( $src ) : ?><img src="<?php echo esc_url( $src ); ?>" alt=""><?php endif; ?>
-			<span class="rma-media-empty-label"><span class="dashicons dashicons-format-image" aria-hidden="true"></span><?php esc_html_e( 'Choose image', 'relevant-media-accordion' ); ?></span>
+			<span class="rma-media-empty-label"><span class="dashicons dashicons-format-image" aria-hidden="true"></span><span><?php echo 'image' === $kind ? esc_html__( 'Choose image', 'relevant-media-accordion' ) : esc_html__( 'Choose', 'relevant-media-accordion' ); ?></span></span>
 		</button>
 		<span class="rma-media-actions">
 			<button type="button" class="button button-small" data-rma-media-choose><?php esc_html_e( 'Change', 'relevant-media-accordion' ); ?></button>
@@ -157,79 +188,505 @@ function rma_media_field( $name, $id, $kind ) {
 
 /* ---------------------------------------------------------------- Settings */
 
-function rma_settings_box( $post ) {
-	$saved = get_post_meta( $post->ID, '_rma_settings', true );
-	$s     = rma_sanitize_settings( is_array( $saved ) ? $saved : array() );
-
-	$select = function ( $key, $options ) use ( $s ) {
-		echo '<select name="rma_settings[' . esc_attr( $key ) . ']" id="rma-s-' . esc_attr( $key ) . '">';
-		foreach ( $options as $value => $label ) {
-			echo '<option value="' . esc_attr( $value ) . '"' . selected( $value, $s[ $key ], false ) . '>' . esc_html( $label ) . '</option>';
-		}
-		echo '</select>';
-	};
-	$check = function ( $key, $label, $help = '' ) use ( $s ) {
-		// The hidden field makes an unticked box arrive as "off" rather than missing.
-		echo '<input type="hidden" name="rma_settings[' . esc_attr( $key ) . ']" value="">'
-			. '<label><input type="checkbox" name="rma_settings[' . esc_attr( $key ) . ']" value="yes"' . checked( 'yes', $s[ $key ], false ) . '> ' . esc_html( $label ) . '</label>'
-			. ( $help ? '<br><span class="description">' . esc_html( $help ) . '</span>' : '' );
-	};
-	$text = function ( $key, $placeholder, $help = '' ) use ( $s ) {
-		echo '<input type="text" class="regular-text" name="rma_settings[' . esc_attr( $key ) . ']" id="rma-s-' . esc_attr( $key ) . '" value="' . esc_attr( $s[ $key ] ) . '" placeholder="' . esc_attr( $placeholder ) . '">'
-			. ( $help ? '<p class="description">' . esc_html( $help ) . '</p>' : '' );
-	};
-	$color = function ( $key ) use ( $s ) {
-		echo '<input type="text" class="rma-color" name="rma_settings[' . esc_attr( $key ) . ']" id="rma-s-' . esc_attr( $key ) . '" value="' . esc_attr( $s[ $key ] ) . '">';
-	};
-
-	$rows = array(
+/** The settings, as pages of a menu, each with blocks of fields (as in Relevant Slider). */
+function rma_settings_pages() {
+	return array(
 		'behaviour' => array(
-			__( 'Behaviour', 'relevant-media-accordion' ),
-			array(
-				array( __( 'Open at start', 'relevant-media-accordion' ), function () use ( $check ) { $check( 'open_first', __( 'Open the first item', 'relevant-media-accordion' ) ); } ),
-				array( __( 'Several open', 'relevant-media-accordion' ), function () use ( $check ) { $check( 'multiple', __( 'Allow several open items', 'relevant-media-accordion' ), __( 'The image follows the item opened last.', 'relevant-media-accordion' ) ); } ),
-				array( __( 'Closing', 'relevant-media-accordion' ), function () use ( $check ) { $check( 'collapsible', __( 'Allow closing the open item', 'relevant-media-accordion' ), __( 'Off: one item always stays open.', 'relevant-media-accordion' ) ); } ),
+			'label'  => __( 'Behaviour', 'relevant-media-accordion' ),
+			'icon'   => 'dashicons-controls-play',
+			'blocks' => array(
+				__( 'Opening', 'relevant-media-accordion' ) => array(
+					array( 'open_first', 'switch', __( 'Open the first item', 'relevant-media-accordion' ) ),
+					array( 'multiple', 'switch', __( 'Allow several open items', 'relevant-media-accordion' ), __( 'The image follows the item opened last.', 'relevant-media-accordion' ) ),
+					array( 'collapsible', 'switch', __( 'Allow closing the open item', 'relevant-media-accordion' ), __( 'Off: one item always stays open.', 'relevant-media-accordion' ) ),
+				),
 			),
 		),
-		'layout' => array(
-			__( 'Layout', 'relevant-media-accordion' ),
-			array(
-				array( __( 'Image position', 'relevant-media-accordion' ), function () use ( $select ) { $select( 'image_position', array( 'right' => __( 'Right of the list', 'relevant-media-accordion' ), 'left' => __( 'Left of the list', 'relevant-media-accordion' ) ) ); }, 'image_position' ),
-				array( __( 'List width', 'relevant-media-accordion' ), function () use ( $select ) { $select( 'list_width', array( '40' => '40%', '45' => '45%', '50' => '50%', '55' => '55%', '60' => '60%' ) ); }, 'list_width' ),
-				array( __( 'Gap between columns', 'relevant-media-accordion' ), function () use ( $text ) { $text( 'gap', '56px', __( 'For example 40px or 3rem.', 'relevant-media-accordion' ) ); }, 'gap' ),
-				array( __( 'Image ratio', 'relevant-media-accordion' ), function () use ( $select ) { $select( 'image_ratio', array( '4-3' => '4:3', '3-2' => '3:2', '16-9' => '16:9', '1-1' => '1:1', '3-4' => '3:4', 'fill' => __( 'As tall as the list', 'relevant-media-accordion' ) ) ); }, 'image_ratio' ),
-				array( __( 'Image size', 'relevant-media-accordion' ), function () use ( $select ) { $select( 'image_size', array( 'large' => __( 'Large', 'relevant-media-accordion' ), 'medium_large' => __( 'Medium large', 'relevant-media-accordion' ), 'full' => __( 'Full size', 'relevant-media-accordion' ) ) ); }, 'image_size' ),
-				array( __( 'Image corners', 'relevant-media-accordion' ), function () use ( $text ) { $text( 'image_radius', __( 'theme radius', 'relevant-media-accordion' ), __( 'For example 0 or 12px.', 'relevant-media-accordion' ) ); }, 'image_radius' ),
-				array( __( 'Sticky image', 'relevant-media-accordion' ), function () use ( $check ) { $check( 'sticky', __( 'Keep the image in view while a long list scrolls', 'relevant-media-accordion' ) ); } ),
-				array( __( 'On phones', 'relevant-media-accordion' ), function () use ( $select ) { $select( 'mobile_image', array( 'inside' => __( 'Show the image inside the open item', 'relevant-media-accordion' ), 'hide' => __( 'Hide the images', 'relevant-media-accordion' ) ) ); }, 'mobile_image' ),
+		'layout'    => array(
+			'label'  => __( 'Layout', 'relevant-media-accordion' ),
+			'icon'   => 'dashicons-columns',
+			'blocks' => array(
+				__( 'Columns', 'relevant-media-accordion' ) => array(
+					array( 'image_position', 'segmented', __( 'Image', 'relevant-media-accordion' ), '', array( 'left' => __( 'Left', 'relevant-media-accordion' ), 'right' => __( 'Right', 'relevant-media-accordion' ) ) ),
+					array( 'list_width', 'segmented', __( 'List width', 'relevant-media-accordion' ), '', array( '40' => '40%', '45' => '45%', '50' => '50%', '55' => '55%', '60' => '60%' ) ),
+					array( 'gap', 'text', __( 'Gap between columns', 'relevant-media-accordion' ), '', '56px' ),
+				),
+				__( 'Phones', 'relevant-media-accordion' ) => array(
+					array( 'mobile_image', 'select', __( 'Images on phones', 'relevant-media-accordion' ), '', array( 'inside' => __( 'Inside the open item', 'relevant-media-accordion' ), 'hide' => __( 'Hidden', 'relevant-media-accordion' ) ) ),
+				),
 			),
 		),
-		'look' => array(
-			__( 'Look', 'relevant-media-accordion' ),
-			array(
-				array( __( 'Title tag', 'relevant-media-accordion' ), function () use ( $select ) { $select( 'title_tag', array( 'h2' => 'H2', 'h3' => 'H3', 'h4' => 'H4', 'h5' => 'H5', 'div' => 'DIV' ) ); }, 'title_tag' ),
-				array( __( 'Button', 'relevant-media-accordion' ), function () use ( $select ) { $select( 'button_style', array( 'theme' => __( 'Theme button', 'relevant-media-accordion' ), 'link' => __( 'Text link with arrow', 'relevant-media-accordion' ) ) ); }, 'button_style' ),
-				array( __( 'Title color', 'relevant-media-accordion' ), function () use ( $color ) { $color( 'title_color' ); }, 'title_color' ),
-				array( __( 'Text color', 'relevant-media-accordion' ), function () use ( $color ) { $color( 'text_color' ); }, 'text_color' ),
-				array( __( 'Accent color', 'relevant-media-accordion' ), function () use ( $color ) { $color( 'accent_color' ); echo '<p class="description">' . esc_html__( 'Icons, the line above the open item, plus and minus. Empty: the theme\'s primary color.', 'relevant-media-accordion' ) . '</p>'; }, 'accent_color' ),
-				array( __( 'Divider color', 'relevant-media-accordion' ), function () use ( $color ) { $color( 'border_color' ); }, 'border_color' ),
-				array( __( 'Extra CSS class', 'relevant-media-accordion' ), function () use ( $text ) { $text( 'el_class', '' ); }, 'el_class' ),
+		'style'     => array(
+			'label' => __( 'Style', 'relevant-media-accordion' ),
+			'icon'  => 'dashicons-art',
+			// Tabs inside the page (rma_settings_box): each with its own blocks.
+			'tabs'  => array(
+				'items' => array(
+					'label'  => __( 'Items', 'relevant-media-accordion' ),
+					'icon'   => 'dashicons-list-view',
+					'blocks' => array(
+						__( 'Look', 'relevant-media-accordion' ) => array(
+							array( 'item_style', 'select', __( 'Item style', 'relevant-media-accordion' ), '', array(
+								'lines'    => __( 'Lines', 'relevant-media-accordion' ),
+								'cards'    => __( 'Cards', 'relevant-media-accordion' ),
+								'bordered' => __( 'Bordered', 'relevant-media-accordion' ),
+								'minimal'  => __( 'Minimal', 'relevant-media-accordion' ),
+								'none'     => __( 'None (a plain list)', 'relevant-media-accordion' ),
+							) ),
+							array( 'show_sign', 'switch', __( 'Show plus and minus', 'relevant-media-accordion' ) ),
+							array( '__pair', array(
+								array( 'accent_color', 'color', __( 'Accent', 'relevant-media-accordion' ), __( 'Icons, the open item\'s line or frame, plus and minus.', 'relevant-media-accordion' ) ),
+								array( 'border_color', 'color', __( 'Dividers', 'relevant-media-accordion' ), '', null, array( 'item_style' => array( 'lines' ) ) ),
+								array( 'item_border', 'color', __( 'Border', 'relevant-media-accordion' ), '', null, array( 'item_style' => array( 'bordered' ) ) ),
+							) ),
+							array( '__pair', array(
+								array( 'item_bg', 'color', __( 'Background', 'relevant-media-accordion' ), '', null, array( 'item_style' => array( 'cards' ) ) ),
+								array( 'item_bg_open', 'color', __( 'Background of the open item', 'relevant-media-accordion' ), '', null, array( 'item_style' => array( 'cards' ) ) ),
+							) ),
+							array( '__pair', array(
+								array( 'item_radius', 'text', __( 'Corner radius', 'relevant-media-accordion' ), '', '8px', array( 'item_style' => array( 'cards', 'bordered' ) ) ),
+								array( 'item_gap', 'text', __( 'Space between items', 'relevant-media-accordion' ), '', '10px', array( 'item_style' => array( 'cards', 'bordered' ) ) ),
+							) ),
+						),
+					),
+				),
+				'title' => array(
+					'label'  => __( 'Title', 'relevant-media-accordion' ),
+					'icon'   => 'dashicons-heading',
+					'blocks' => array(
+						__( 'Typography', 'relevant-media-accordion' ) => array(
+							array( 'title_tag', 'segmented', __( 'Tag', 'relevant-media-accordion' ), '', array( 'h2' => 'H2', 'h3' => 'H3', 'h4' => 'H4', 'h5' => 'H5', 'div' => 'DIV' ) ),
+							array( '__pair', array(
+								// Empty: the accordion's own size (frontend.css), about these on each device.
+								array( 'title_size', 'text', __( 'Font size', 'relevant-media-accordion' ), '', array( 'desktop' => '22', 'tablet' => '20', 'mobile' => '18' ) ),
+								// A number (1.3: 1.3 times the size) or pixels (28px).
+								array( 'title_line_height', 'text', __( 'Line height', 'relevant-media-accordion' ), '', '1.3' ),
+							) ),
+							array( '__pair', array(
+								array( 'title_weight', 'select', __( 'Font weight', 'relevant-media-accordion' ), '', rma_font_weights() ),
+								array( 'title_color', 'color_mode', __( 'Color', 'relevant-media-accordion' ) ),
+							) ),
+						),
+					),
+				),
+				'text' => array(
+					'label'  => __( 'Text', 'relevant-media-accordion' ),
+					'icon'   => 'dashicons-editor-paragraph',
+					'blocks' => array(
+						__( 'Typography', 'relevant-media-accordion' ) => array(
+							array( '__pair', array(
+								array( 'text_font', 'select', __( 'Text font', 'relevant-media-accordion' ), '', rma_text_fonts() ),
+								array( 'text_size_mode', 'select', __( 'Font size', 'relevant-media-accordion' ), '', array( '' => __( 'Default', 'relevant-media-accordion' ), 'custom' => __( 'Custom', 'relevant-media-accordion' ) ) ),
+							) ),
+							array( '__pair', array(
+								array( 'text_size', 'text', __( 'Size', 'relevant-media-accordion' ), '', array_fill_keys( array( 'desktop', 'tablet', 'mobile' ), rma_theme_text_size() ), array( 'text_size_mode' => array( 'custom' ) ) ),
+								array( 'text_line_height', 'text', __( 'Line height', 'relevant-media-accordion' ), '', '1.6', array( 'text_size_mode' => array( 'custom' ) ) ),
+							) ),
+							array( '__pair', array(
+								array( 'text_weight', 'select', __( 'Font weight', 'relevant-media-accordion' ), '', rma_font_weights() ),
+								array( 'text_color', 'color_mode', __( 'Color', 'relevant-media-accordion' ) ),
+							) ),
+						),
+					),
+				),
+				'image' => array(
+					'label'  => __( 'Image', 'relevant-media-accordion' ),
+					'icon'   => 'dashicons-format-image',
+					'blocks' => array(
+						__( 'Shape', 'relevant-media-accordion' ) => array(
+							array( '__pair', array(
+								array( 'image_frame', 'select', __( 'Size', 'relevant-media-accordion' ), '', array( 'aspect' => __( 'Aspect ratio', 'relevant-media-accordion' ), 'custom' => __( 'Custom', 'relevant-media-accordion' ) ) ),
+								array( 'image_aspect', 'text', __( 'Custom aspect ratio', 'relevant-media-accordion' ), '', '4/3', array( 'image_frame' => array( 'aspect' ) ) ),
+								array( 'image_height', 'text', __( 'Height', 'relevant-media-accordion' ), '', '400px', array( 'image_frame' => array( 'custom' ) ) ),
+							) ),
+							array( '__pair', array(
+								array( 'image_fit', 'select', __( 'Object-fit', 'relevant-media-accordion' ), '', array( 'cover' => __( 'Cover', 'relevant-media-accordion' ), 'contain' => __( 'Contain', 'relevant-media-accordion' ) ) ),
+								array( 'image_object_position', 'select', __( 'Object position', 'relevant-media-accordion' ), '', rma_object_positions() ),
+							) ),
+							array( 'image_radius', 'text', __( 'Corner radius', 'relevant-media-accordion' ), '', __( 'theme', 'relevant-media-accordion' ) ),
+						),
+						__( 'Scrolling', 'relevant-media-accordion' ) => array(
+							array( 'sticky', 'switch', __( 'Sticky image', 'relevant-media-accordion' ), __( 'Stays in view while a long list scrolls.', 'relevant-media-accordion' ) ),
+						),
+					),
+				),
+				'button' => array(
+					'label'  => __( 'Button', 'relevant-media-accordion' ),
+					'icon'   => 'dashicons-button',
+					'blocks' => array(
+						__( 'Style', 'relevant-media-accordion' ) => array(
+							array( 'button_style', 'tiles', __( 'Button style', 'relevant-media-accordion' ), '', array( 'flat' => __( 'Flat', 'relevant-media-accordion' ), 'bordered' => __( 'Bordered', 'relevant-media-accordion' ), 'link' => __( 'Link button', 'relevant-media-accordion' ) ) ),
+							array( 'button_shape', 'tiles', __( 'Button shape', 'relevant-media-accordion' ), '', array( 'rectangle' => __( 'Rectangle', 'relevant-media-accordion' ), 'round' => __( 'Round', 'relevant-media-accordion' ), 'rounded' => __( 'Rounded', 'relevant-media-accordion' ) ), array( 'button_style' => array( 'flat', 'bordered' ) ) ),
+							array( 'button_size', 'select', __( 'Button size', 'relevant-media-accordion' ), '', array( 'extra-small' => __( 'Extra small', 'relevant-media-accordion' ), 'small' => __( 'Small', 'relevant-media-accordion' ), 'default' => __( 'Default', 'relevant-media-accordion' ), 'large' => __( 'Large', 'relevant-media-accordion' ), 'extra-large' => __( 'Extra large', 'relevant-media-accordion' ) ) ),
+						),
+						__( 'Icon', 'relevant-media-accordion' ) => array(
+							array( 'button_icon_type', 'segmented', __( 'Icon', 'relevant-media-accordion' ), '', array( 'none' => __( 'None', 'relevant-media-accordion' ), 'set' => __( 'Icon set', 'relevant-media-accordion' ), 'image' => __( 'Own SVG or image', 'relevant-media-accordion' ) ) ),
+							array( 'button_icon', 'button_icons', '', '', null, array( 'button_icon_type' => array( 'set' ) ) ),
+							array( 'button_icon_image', 'media', '', '', null, array( 'button_icon_type' => array( 'image' ) ) ),
+							array( 'button_icon_side', 'segmented', __( 'Icon position', 'relevant-media-accordion' ), '', array( 'left' => __( 'Left of the text', 'relevant-media-accordion' ), 'right' => __( 'Right of the text', 'relevant-media-accordion' ) ), array( 'button_icon_type' => array( 'set', 'image' ) ) ),
+						),
+						__( 'Colors', 'relevant-media-accordion' ) => array(
+							array( '__pair', array(
+								array( 'button_color', 'color', __( 'Background', 'relevant-media-accordion' ), '' ),
+								array( 'button_color_hover', 'color', __( 'Background on hover', 'relevant-media-accordion' ), '' ),
+							) ),
+							array( '__pair', array(
+								array( 'button_text_color', 'color', __( 'Text color', 'relevant-media-accordion' ) ),
+								array( 'button_text_color_hover', 'color', __( 'Text color on hover', 'relevant-media-accordion' ) ),
+							) ),
+						),
+					),
+				),
+			),
+		),
+		'custom'    => array(
+			'label'  => __( 'Custom', 'relevant-media-accordion' ),
+			'icon'   => 'dashicons-editor-code',
+			'blocks' => array(
+				__( 'CSS', 'relevant-media-accordion' ) => array(
+					array( 'el_class', 'text', __( 'Extra CSS class', 'relevant-media-accordion' ), '', '' ),
+				),
 			),
 		),
 	);
+}
 
-	echo '<div class="rma-settings">';
-	foreach ( $rows as $group ) {
-		echo '<h3 class="rma-settings-title">' . esc_html( $group[0] ) . '</h3><table class="form-table" role="presentation"><tbody>';
-		foreach ( $group[1] as $row ) {
-			$for = isset( $row[2] ) ? ' for="rma-s-' . esc_attr( $row[2] ) . '"' : '';
-			echo '<tr><th scope="row"><label' . $for . '>' . esc_html( $row[0] ) . '</label></th><td>'; // phpcs:ignore WordPress.Security.EscapeOutput -- $for is escaped
-			call_user_func( $row[1] );
-			echo '</td></tr>';
+/** The grey cards of one page or tab: a subheading, then its fields (two in a row for '__pair'). */
+function rma_settings_blocks( $blocks, $s ) {
+	foreach ( $blocks as $title => $fields ) {
+		echo '<div class="rma-block"><p class="rma-subheading">' . esc_html( $title ) . '</p>';
+		foreach ( $fields as $field ) {
+			if ( '__pair' === $field[0] ) {
+				echo '<div class="rma-field-group rma-field-group--even">';
+				foreach ( $field[1] as $sub ) {
+					rma_setting_field( $sub, $s );
+				}
+				echo '</div>';
+				continue;
+			}
+			rma_setting_field( $field, $s );
 		}
-		echo '</tbody></table>';
+		echo '</div>';
 	}
-	echo '<p class="description">' . esc_html__( 'Empty colors and sizes follow the theme, so the accordion matches the site it is on.', 'relevant-media-accordion' ) . '</p>';
+}
+
+/** A page with tabs (Style): a bar of tabs, then one panel per tab (admin.js switches them). */
+function rma_settings_tabs( $page, $tabs, $s ) {
+	echo '<div class="rma-tabs" role="tablist" aria-label="' . esc_attr__( 'Style', 'relevant-media-accordion' ) . '">';
+	$first = true;
+	foreach ( $tabs as $key => $tab ) {
+		$id = 'rma-tab-' . $page . '-' . $key;
+		echo '<button type="button" class="rma-tabs__tab" role="tab" id="' . esc_attr( $id ) . '" data-rma-tab="' . esc_attr( $key ) . '" aria-controls="' . esc_attr( $id ) . '-panel" aria-selected="' . ( $first ? 'true' : 'false' ) . '"' . ( $first ? '' : ' tabindex="-1"' ) . '>'
+			. esc_html( $tab['label'] ) . '</button>';
+		$first = false;
+	}
+	echo '</div>';
+	$first = true;
+	foreach ( $tabs as $key => $tab ) {
+		$id = 'rma-tab-' . $page . '-' . $key;
+		echo '<div class="rma-tab-panel" role="tabpanel" id="' . esc_attr( $id ) . '-panel" aria-labelledby="' . esc_attr( $id ) . '" data-rma-tab-panel="' . esc_attr( $key ) . '"' . ( $first ? '' : ' hidden' ) . '>';
+		rma_settings_blocks( $tab['blocks'], $s );
+		echo '</div>';
+		$first = false;
+	}
+}
+
+function rma_settings_box( $post ) {
+	$saved = get_post_meta( $post->ID, '_rma_settings', true );
+	$s     = rma_sanitize_settings( is_array( $saved ) ? $saved : array() );
+	$pages = rma_settings_pages();
+
+	echo '<div class="rma-settings" data-rma-settings>';
+	// No longer a field (the browser picks the file by "sizes"); a value saved before is kept.
+	echo '<input type="hidden" name="rma_settings[image_size]" value="' . esc_attr( $s['image_size'] ) . '">';
+
+	// Menu.
+	echo '<nav class="rma-menu" aria-label="' . esc_attr__( 'Settings', 'relevant-media-accordion' ) . '">';
+	$first = true;
+	foreach ( $pages as $key => $page ) {
+		echo '<button type="button" class="rma-menu__item" data-rma-page="' . esc_attr( $key ) . '" aria-current="' . ( $first ? 'true' : 'false' ) . '">'
+			. '<span class="dashicons ' . esc_attr( $page['icon'] ) . '" aria-hidden="true"></span>' . esc_html( $page['label'] ) . '</button>';
+		$first = false;
+	}
+	echo '</nav>';
+
+	// Pages.
+	echo '<div class="rma-settings__pane">';
+	$first = true;
+	foreach ( $pages as $key => $page ) {
+		echo '<fieldset class="rma-page" data-rma-pane="' . esc_attr( $key ) . '"' . ( $first ? '' : ' hidden' ) . '><legend>' . esc_html( $page['label'] ) . '</legend>';
+		if ( ! empty( $page['intro'] ) ) {
+			echo '<p class="rma-help rma-page-intro">' . esc_html( $page['intro'] ) . '</p>';
+		}
+		if ( ! empty( $page['tabs'] ) ) {
+			rma_settings_tabs( $key, $page['tabs'], $s );
+		} else {
+			rma_settings_blocks( $page['blocks'], $s );
+		}
+		if ( ! empty( $page['note'] ) ) {
+			echo '<p class="rma-help rma-page-note">' . esc_html( $page['note'] ) . '</p>';
+		}
+		echo '</fieldset>';
+		$first = false;
+	}
+	echo '</div>';
+
+	// A sketch of the layout (admin.js, preview): bars for text, a block for the image.
+	echo '<aside class="rma-preview" data-rma-preview aria-label="' . esc_attr__( 'Layout preview', 'relevant-media-accordion' ) . '">'
+		. '<div class="rma-preview__bar"><span class="rma-preview__label">' . esc_html__( 'Layout preview', 'relevant-media-accordion' ) . '</span>'
+		. '<span class="rma-preview__devices" role="group">'
+		. '<button type="button" class="is-active" data-rma-device="desktop" aria-pressed="true"><span class="dashicons dashicons-desktop" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__( 'Desktop', 'relevant-media-accordion' ) . '</span></button>'
+		. '<button type="button" data-rma-device="tablet" aria-pressed="false"><span class="dashicons dashicons-tablet" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__( 'Tablet', 'relevant-media-accordion' ) . '</span></button>'
+		. '<button type="button" data-rma-device="mobile" aria-pressed="false"><span class="dashicons dashicons-smartphone" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__( 'Phone', 'relevant-media-accordion' ) . '</span></button>'
+		. '</span></div>'
+		. '<div class="rma-preview__stage"><div class="rma-preview__canvas" data-rma-preview-canvas></div></div>'
+		. '</aside>';
+
+	echo '</div>';
+}
+
+/**
+ * A color field, as Relevant Slider's: a swatch that opens the picker (Pickr) with the theme's colors,
+ * opacity, the eyedropper and Default. Empty means "follow the theme"; the swatch then says so.
+ */
+/** A "?" that shows a hint on hover or focus (admin.css, .rma-tip). */
+function rma_tip( $text ) {
+	echo '<span class="rma-tip" tabindex="0" role="note" aria-label="' . esc_attr( $text ) . '" data-tip="' . esc_attr( $text ) . '">?</span>';
+}
+
+function rma_color_pick( $name, $value, $id, $label, $theme_color = '', $key = '' ) {
+	?>
+	<span class="rma-color-pick" data-rma-color data-rma-key="<?php echo esc_attr( $key ); ?>" data-theme-color="<?php echo esc_attr( $theme_color ); ?>">
+		<input type="hidden" class="rma-color-pick__value" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
+		<button type="button" class="rma-color-pick__swatch" id="<?php echo esc_attr( $id ); ?>" aria-labelledby="<?php echo esc_attr( $id ); ?>-label" aria-expanded="false">
+			<span class="rma-color-pick__chip" aria-hidden="true"></span>
+		</button>
+		<span class="rma-color-pick__text" aria-live="polite"></span>
+	</span>
+	<?php
+}
+
+/** The units a length can have, as the front end takes them (rma_css_length()). */
+function rma_length_units() {
+	return array( 'px', '%', 'rem', 'em', 'vw', 'vh' );
+}
+
+/**
+ * A length: a number and its unit (a list), kept together in one hidden value ("40px").
+ * Empty: the placeholder's length (the default, or the desktop's on tablet: admin.js).
+ */
+function rma_length_field( $name, $id, $value, $placeholder, $labelled_by, $units = null ) {
+	$units = $units ? $units : rma_length_units();
+	$num  = '';
+	$unit = 'px';
+	if ( preg_match( '/^(\d+(?:\.\d+)?)(px|rem|em|%|vw|vh)$/', (string) $value, $m ) ) {
+		$num  = $m[1];
+		$unit = $m[2];
+	}
+	$ph = preg_match( '/^(\d+(?:\.\d+)?)(px|rem|em|%|vw|vh)$/', (string) $placeholder, $p ) ? $p : array( '', (string) $placeholder, 'px' );
+	if ( '' === $num ) {
+		$unit = $ph[2];
+	}
+	echo '<span class="rma-length' . ( 1 === count( $units ) ? ' rma-length--fixed' : '' ) . '" data-rma-length data-default="' . esc_attr( $placeholder ) . '">'
+		. '<input type="number" class="rma-length__num" id="' . esc_attr( $id ) . '" min="0" step="any" inputmode="decimal" value="' . esc_attr( $num ) . '" placeholder="' . esc_attr( $ph[1] ) . '" aria-labelledby="' . esc_attr( $labelled_by ) . '">'
+		// One unit only (the radius: px): shown, not chosen.
+		. '<select class="rma-length__unit' . ( 1 === count( $units ) ? ' is-fixed' : '' ) . '" aria-label="' . esc_attr__( 'Unit', 'relevant-media-accordion' ) . '"' . ( 1 === count( $units ) ? ' tabindex="-1"' : '' ) . '>';
+	foreach ( $units as $u ) {
+		echo '<option value="' . esc_attr( $u ) . '"' . selected( $u, $unit, false ) . '>' . esc_html( $u ) . '</option>';
+	}
+	echo '</select>' . ( 1 === count( $units ) ? '<span class="rma-length__suffix" aria-hidden="true">' . esc_html( $units[0] ) . '</span>' : '' )
+		. '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" data-rma-length-value></span>';
+}
+
+/** The devices a setting can differ on, largest first: each takes the next larger one's value when empty. */
+function rma_devices() {
+	return array(
+		'desktop' => array( __( 'Desktop (1025px and wider)', 'relevant-media-accordion' ), 'dashicons-desktop' ),
+		'tablet'  => array( __( 'Tablet (769–1024px)', 'relevant-media-accordion' ), 'dashicons-tablet' ),
+		'mobile'  => array( __( 'Mobile (below 769px)', 'relevant-media-accordion' ), 'dashicons-smartphone' ),
+	);
+}
+
+/** The devices a setting has: desktop, and each whose key ({key}_tablet, {key}_mobile) is a setting. */
+function rma_setting_devices( $key ) {
+	$defaults = rma_settings_defaults();
+	$devices  = array( 'desktop' => $key );
+	foreach ( array( 'tablet', 'mobile' ) as $device ) {
+		if ( array_key_exists( $key . '_' . $device, $defaults ) ) {
+			$devices[ $device ] = $key . '_' . $device;
+		}
+	}
+	return $devices;
+}
+
+/** The device buttons by a field's label, as Relevant Slider's. */
+function rma_device_buttons( $devices ) {
+	$all = rma_devices();
+	echo '<span class="rma-devices" role="group" aria-label="' . esc_attr__( 'Device', 'relevant-media-accordion' ) . '">';
+	foreach ( array_keys( $devices ) as $device ) {
+		$meta = $all[ $device ];
+		echo '<button type="button" class="rma-devices__btn' . ( 'desktop' === $device ? ' is-active' : '' ) . '" data-device="' . esc_attr( $device ) . '"'
+			. ' aria-pressed="' . ( 'desktop' === $device ? 'true' : 'false' ) . '" title="' . esc_attr( $meta[0] ) . '">'
+			. '<span class="dashicons ' . esc_attr( $meta[1] ) . '" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html( $meta[0] ) . '</span></button>';
+	}
+	echo '</span>';
+}
+
+/** Settings whose value is a length: a number and a unit list (rma_length_field()). */
+function rma_length_keys() {
+	return array( 'gap', 'image_radius', 'image_height', 'title_size', 'text_size', 'item_radius', 'item_gap' );
+}
+
+/**
+ * A setting with a value per device: the device buttons by its label, one value shown at a time.
+ * A smaller device's empty value takes the larger one's (Inherit; admin.js shows what it takes).
+ * Types: segmented, select, text, or a length (rma_length_keys()).
+ */
+function rma_responsive_field( $field, $s ) {
+	list( $key, $type, $label ) = $field;
+	$help    = isset( $field[3] ) ? $field[3] : '';
+	$extra   = isset( $field[4] ) ? $field[4] : null;
+	$devices = rma_setting_devices( $key );
+	$length  = in_array( $key, rma_length_keys(), true );
+	$inherit = __( 'Inherit', 'relevant-media-accordion' );
+
+	$show = isset( $field[5] ) ? $field[5] : null;
+	echo '<div class="rma-field rma-field--' . esc_attr( $type ) . ' rma-field--responsive" data-rma-responsive' . ( $show ? ' data-rma-show="' . esc_attr( wp_json_encode( $show ) ) . '"' : '' ) . '>';
+	echo '<div class="rma-field__head"><span class="rma-label" id="rma-s-' . esc_attr( $key ) . '-label">' . esc_html( $label ) . '</span>';
+	rma_device_buttons( $devices );
+	echo '</div>';
+	foreach ( $devices as $device => $k ) {
+		$desktop = 'desktop' === $device;
+		echo '<div class="rma-device-value" data-device="' . esc_attr( $device ) . '"' . ( $desktop ? '' : ' hidden' ) . '>';
+		$name = 'rma_settings[' . $k . ']';
+		$id   = 'rma-s-' . $k;
+		if ( 'segmented' === $type ) {
+			rma_segmented( $name, $desktop ? $extra : array( '' => $inherit ) + $extra, $s[ $k ] );
+		} elseif ( 'select' === $type ) {
+			$options = $extra;
+			if ( ! $desktop ) {
+				unset( $options[''] );
+				$options = array( '' => $inherit ) + $options;
+			}
+			echo '<select name="' . esc_attr( $name ) . '" id="' . esc_attr( $id ) . '" aria-labelledby="rma-s-' . esc_attr( $key ) . '-label">';
+			foreach ( $options as $value => $text ) {
+				echo '<option value="' . esc_attr( $value ) . '"' . selected( (string) $value, $s[ $k ], false ) . '>' . esc_html( $text ) . '</option>';
+			}
+			echo '</select>';
+		} elseif ( $length ) {
+			// Gap on tablet: 32px when the desktop has none (frontend.css).
+			if ( is_array( $extra ) ) {
+				$default = isset( $extra[ $device ] ) ? $extra[ $device ] : '';
+			} else {
+				$default = $desktop ? (string) $extra : ( 'gap' === $key ? '32px' : (string) $extra );
+			}
+			$px_only = in_array( $key, array( 'image_radius', 'title_size', 'text_size', 'item_radius', 'item_gap' ), true );
+			rma_length_field( $name, $id, $s[ $k ], $default, 'rma-s-' . $key . '-label', $px_only ? array( 'px' ) : null );
+		} else {
+			echo '<input type="text" name="' . esc_attr( $name ) . '" id="' . esc_attr( $id ) . '" value="' . esc_attr( $s[ $k ] ) . '" placeholder="' . esc_attr( (string) $extra ) . '"'
+				. ' data-rma-default="' . esc_attr( (string) $extra ) . '" aria-labelledby="rma-s-' . esc_attr( $key ) . '-label">';
+		}
+		echo '</div>';
+	}
+	if ( $help ) {
+		echo '<p class="rma-help">' . esc_html( $help ) . '</p>';
+	}
+	echo '</div>';
+}
+
+/** One field of the settings: array( key, type, label, help, options or placeholder ). */
+function rma_setting_field( $field, $s ) {
+	list( $key, $type, $label ) = $field;
+	$help  = isset( $field[3] ) ? $field[3] : '';
+	$extra = isset( $field[4] ) ? $field[4] : null;
+	$show  = isset( $field[5] ) ? $field[5] : null;
+	$name  = 'rma_settings[' . $key . ']';
+	$id    = 'rma-s-' . $key;
+
+	// A field with a value per device (key_tablet in the settings): Desktop and Tablet, as Relevant Slider's.
+	if ( count( rma_setting_devices( $key ) ) > 1 && in_array( $type, array( 'segmented', 'select', 'text' ), true ) ) {
+		rma_responsive_field( $field, $s );
+		return;
+	}
+
+	// Shown only while other settings have these values (admin.js): array( key => array( values ) ).
+	echo '<div class="rma-field rma-field--' . esc_attr( $type ) . '"' . ( $show ? ' data-rma-show="' . esc_attr( wp_json_encode( $show ) ) . '"' : '' ) . '>';
+	switch ( $type ) {
+		case 'tiles':
+			// Pictures of the choices (assets/images/{key with -}/{choice}.svg), as Relevant Slider's tiles.
+			echo '<span class="rma-label">' . esc_html( $label ) . '</span><div class="rma-tiles" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
+			foreach ( $extra as $value => $text ) {
+				$svg = rma_svg_file( str_replace( '_', '-', $key ) . '/' . $value . '.svg', 'rma-tile__svg' );
+				echo '<label class="rma-tile" title="' . esc_attr( $text ) . '"><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . checked( (string) $value, $s[ $key ], false ) . '>'
+					. '<span class="rma-tile__box">' . $svg . '<span class="screen-reader-text">' . esc_html( $text ) . '</span></span></label>'; // phpcs:ignore WordPress.Security.EscapeOutput -- plugin's own SVG
+			}
+			echo '</div>';
+			break;
+		case 'button_icons':
+			echo '<div class="rma-icon-grid rma-icon-grid--button" role="radiogroup" aria-label="' . esc_attr__( 'Icon', 'relevant-media-accordion' ) . '">';
+			foreach ( rma_button_icons() as $value => $text ) {
+				echo '<label class="rma-icon-choice" title="' . esc_attr( $text ) . '"><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . checked( $value, $s[ $key ], false ) . '>'
+					. '<span>' . rma_svg_file( 'button-icon/' . $value . '.svg', 'rma-tile__icon' ) . '<span class="screen-reader-text">' . esc_html( $text ) . '</span></span></label>'; // phpcs:ignore WordPress.Security.EscapeOutput -- plugin's own SVG
+			}
+			echo '</div>';
+			break;
+		case 'media':
+			rma_media_field( $name, $s[ $key ], 'icon' );
+			break;
+		case 'switch':
+			// The hidden field makes a switch that is off arrive as "off" rather than missing.
+			echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="">'
+				. '<label class="rma-switch"><input type="checkbox" name="' . esc_attr( $name ) . '" value="yes"' . checked( 'yes', $s[ $key ], false ) . '> ' . esc_html( $label ) . '</label>';
+			// A switch's hint is a tooltip beside it.
+			if ( $help ) {
+				rma_tip( $help );
+				$help = '';
+			}
+			break;
+		case 'segmented':
+			echo '<span class="rma-label">' . esc_html( $label ) . '</span>';
+			rma_segmented( $name, $extra, $s[ $key ] );
+			break;
+		case 'select':
+			echo '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><select name="' . esc_attr( $name ) . '" id="' . esc_attr( $id ) . '">';
+			foreach ( $extra as $value => $text ) {
+				echo '<option value="' . esc_attr( $value ) . '"' . selected( (string) $value, $s[ $key ], false ) . '>' . esc_html( $text ) . '</option>';
+			}
+			echo '</select>';
+			break;
+		case 'length':
+			echo '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
+			rma_length_field( $name, $id, $s[ $key ], (string) $extra, $id . '-label', array( 'px' ) );
+			break;
+		case 'color_mode':
+			// As Relevant Slider's: Default (the theme's) or Custom, its swatch beside the list.
+			$custom = '' !== $s[ $key ];
+			echo '<label for="' . esc_attr( $id ) . '-mode">' . esc_html( $label ) . '</label><span class="rma-color-mode" data-rma-color-mode>'
+				. '<select id="' . esc_attr( $id ) . '-mode" class="rma-color-mode__select">'
+				. '<option value=""' . selected( $custom, false, false ) . '>' . esc_html__( 'Default', 'relevant-media-accordion' ) . '</option>'
+				. '<option value="custom"' . selected( $custom, true, false ) . '>' . esc_html__( 'Custom', 'relevant-media-accordion' ) . '</option></select>'
+				. '<span class="rma-color-mode__pick"' . ( $custom ? '' : ' hidden' ) . '>';
+			$defaults = rma_theme_defaults();
+			rma_color_pick( $name, $s[ $key ], $id, $label, isset( $defaults[ $key ] ) ? $defaults[ $key ] : '', $key );
+			echo '</span></span>';
+			break;
+		case 'color':
+			// A color's hint: a tooltip by its label.
+			echo '<span class="rma-label" id="' . esc_attr( $id ) . '-label">' . esc_html( $label );
+			if ( $help ) {
+				rma_tip( $help );
+				$help = '';
+			}
+			echo '</span>';
+			$defaults = rma_theme_defaults();
+			rma_color_pick( $name, $s[ $key ], $id, $label, isset( $defaults[ $key ] ) ? $defaults[ $key ] : '', $key );
+			break;
+		default:
+			echo '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><input type="text" name="' . esc_attr( $name ) . '" id="' . esc_attr( $id ) . '" value="' . esc_attr( $s[ $key ] ) . '" placeholder="' . esc_attr( (string) $extra ) . '">';
+	}
+	if ( $help ) {
+		echo '<p class="rma-help">' . esc_html( $help ) . '</p>';
+	}
 	echo '</div>';
 }
 
@@ -237,14 +694,13 @@ function rma_settings_box( $post ) {
 
 function rma_embed_box( $post ) {
 	if ( 'publish' !== $post->post_status ) {
-		echo '<p>' . esc_html__( 'Publish the accordion, then insert it on a page.', 'relevant-media-accordion' ) . '</p>';
+		echo '<p class="rma-help">' . esc_html__( 'Publish the accordion, then insert it on a page.', 'relevant-media-accordion' ) . '</p>';
 		return;
 	}
 	$code = '[rel_media_accordion id="' . $post->ID . '"]';
-	echo '<p>' . esc_html__( 'Shortcode, for any editor or widget:', 'relevant-media-accordion' ) . '</p>'
-		. '<p class="rma-copy"><input type="text" class="widefat code" readonly value="' . esc_attr( $code ) . '" aria-label="' . esc_attr__( 'Shortcode', 'relevant-media-accordion' ) . '">'
-		. '<button type="button" class="button" data-rma-copy>' . esc_html__( 'Copy', 'relevant-media-accordion' ) . '</button></p>'
-		. '<p class="description">' . esc_html__( 'Block editor: the block "Media Accordion". WPBakery: the element "Media Accordion (saved)".', 'relevant-media-accordion' ) . '</p>';
+	echo '<div class="rma-copy"><input type="text" class="rma-code" readonly value="' . esc_attr( $code ) . '" aria-label="' . esc_attr__( 'Shortcode', 'relevant-media-accordion' ) . '">'
+		. '<button type="button" class="button" data-rma-copy><span class="dashicons dashicons-admin-page" aria-hidden="true"></span> ' . esc_html__( 'Copy', 'relevant-media-accordion' ) . '</button></div>'
+		. '<p class="rma-help">' . esc_html__( 'Paste it into any page or widget. Block editor: the block "Media Accordion". WPBakery: the element "Media Accordion".', 'relevant-media-accordion' ) . '</p>';
 }
 
 /* ---------------------------------------------------------------- Save */
@@ -325,14 +781,36 @@ add_action( 'admin_enqueue_scripts', function () {
 		return;
 	}
 	wp_enqueue_media();
-	wp_enqueue_style( 'wp-color-picker' );
-	wp_enqueue_style( 'rma-admin', plugins_url( 'assets/admin.css', RMA_FILE ), array(), rma_asset_version( 'assets/admin.css' ) );
-	wp_enqueue_script( 'rma-admin', plugins_url( 'assets/admin.js', RMA_FILE ), array( 'jquery', 'jquery-ui-sortable', 'wp-color-picker' ), rma_asset_version( 'assets/admin.js' ), true );
+	wp_enqueue_editor();
+	// The color picker, as Relevant Slider's (assets/vendor/pickr, MIT).
+	wp_enqueue_style( 'rma-pickr', plugins_url( 'assets/vendor/pickr/classic.min.css', RMA_FILE ), array(), '1.9.1' );
+	wp_enqueue_script( 'rma-pickr', plugins_url( 'assets/vendor/pickr/pickr.min.js', RMA_FILE ), array(), '1.9.1', true );
+	wp_enqueue_style( 'rma-admin', plugins_url( 'assets/admin.css', RMA_FILE ), array( 'rma-pickr' ), rma_asset_version( 'assets/admin.css' ) );
+	wp_enqueue_script( 'rma-admin', plugins_url( 'assets/admin.js', RMA_FILE ), array( 'jquery', 'jquery-ui-sortable', 'editor', 'rma-pickr' ), rma_asset_version( 'assets/admin.js' ), true );
 	wp_localize_script( 'rma-admin', 'rmaAdmin', array(
 		'newItem'     => __( 'New item', 'relevant-media-accordion' ),
 		'chooseImage' => __( 'Choose image', 'relevant-media-accordion' ),
 		'useImage'    => __( 'Use this image', 'relevant-media-accordion' ),
 		'confirmDel'  => __( 'Remove this item?', 'relevant-media-accordion' ),
 		'copied'      => __( 'Copied', 'relevant-media-accordion' ),
+		'themeColor'  => __( 'Theme color', 'relevant-media-accordion' ),
+		'byDefault'   => __( 'default', 'relevant-media-accordion' ),
+		'inherit'     => __( 'Inherit', 'relevant-media-accordion' ),
+		'palette'     => rma_palette(),
+		'textColors'  => rma_tinymce_color_map(),
+		'colorPicker' => array(
+			'ui:dialog'       => __( 'Color picker', 'relevant-media-accordion' ),
+			'btn:toggle'      => __( 'Choose a color', 'relevant-media-accordion' ),
+			'btn:swatch'      => __( 'Color', 'relevant-media-accordion' ),
+			'btn:cancel'      => __( 'Cancel', 'relevant-media-accordion' ),
+			'aria:btn:cancel' => __( 'Back to the color it had when opened', 'relevant-media-accordion' ),
+			'aria:input'      => __( 'Color value', 'relevant-media-accordion' ),
+			'aria:palette'    => __( 'Color and brightness', 'relevant-media-accordion' ),
+			'aria:hue'        => __( 'Hue', 'relevant-media-accordion' ),
+			'aria:opacity'    => __( 'Opacity', 'relevant-media-accordion' ),
+			'default'         => __( 'Default', 'relevant-media-accordion' ),
+			'defaultLabel'    => __( 'Back to the default color', 'relevant-media-accordion' ),
+			'eyedropper'      => __( 'Pick a color from the screen', 'relevant-media-accordion' ),
+		),
 	) );
 } );
