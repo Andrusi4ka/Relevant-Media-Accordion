@@ -67,7 +67,18 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 
 `php tests/run.php` in a site where the plugin is active: sanitizing of settings and items, CSS values, output and escaping. Not in the release zip.
 
+## Updates, reports and deleting
+
+- **Updates** come from this repository's GitHub releases and show under Plugins like any other update. A release (tag `vX.Y.Z`) is built by `.github/workflows/release.yml`: it holds `relevant-media-accordion.zip` and `update.json`, the file the sites read. The tag, the plugin's `Version` and `Stable tag` in readme.txt must match. A copy with a `.git` folder is never offered updates.
+- **Reports to Relevant** (`beacon/`, see its README): once a day, and when one of Relevant's plugins is installed, updated, switched on or off or deleted, the site tells Relevant AS its address, its WordPress and PHP versions, the plugin's version and the newer one WordPress offers, how many users of each role have access, and the role (never the name) of the user behind the change; also the plugin's description, author, requirements and latest changes. Relevant can ask the site to report or to update the plugin. Nothing runs on the site's own pages.
+- **Deleting** the plugin under Plugins (`uninstall.php`) removes its accordions with their items and settings and the update check's stored state, and tells the centre. Images stay in the media library. Deactivating removes nothing.
+
 ## Changelog
+
+### 0.6.0
+- Updates from GitHub under Plugins, like any other plugin.
+- Reports to Relevant's Plugin Monitor.
+- Deleting the plugin removes its accordions and settings.
 
 ### 0.5.0
 - Settings in pages and tabs: Behaviour, Layout, Style (Items, Title, Text, Image, Button), Custom.
