@@ -2,6 +2,10 @@
 
 An accordion list on one side and an image on the other. Clicking a title opens its text and button and swaps the image beside the list.
 
+![The accordion on a page: the open item with its text and button, its image beside the list](docs/screenshot-front.png)
+
+![The settings: pages on the left, values per device, and a layout preview](docs/screenshot-settings.png)
+
 ## Use
 
 1. **Admin menu "Media Accordion" → Add accordion.** Fill in the items, choose the settings and publish.
@@ -74,6 +78,9 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 - **Deleting** the plugin under Plugins (`uninstall.php`) removes its accordions with their items and settings and the update check's stored state, and tells the centre. Images stay in the media library. Deactivating removes nothing.
 
 ## Changelog
+
+### 0.6.1
+- The plugin's icon (animated: each item opens in turn and the picture changes) and screenshots for Plugin Monitor (`docs/`).
 
 ### 0.6.0
 - Updates from GitHub under Plugins, like any other plugin.
