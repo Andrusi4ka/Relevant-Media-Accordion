@@ -214,6 +214,10 @@ function rma_settings_pages() {
 					array( 'multiple', 'switch', __( 'Allow several open items', 'relevant-media-accordion' ), __( 'The image follows the item opened last.', 'relevant-media-accordion' ) ),
 					array( 'collapsible', 'switch', __( 'Allow closing the open item', 'relevant-media-accordion' ), __( 'Off: one item always stays open.', 'relevant-media-accordion' ) ),
 				),
+				__( 'Closed items', 'relevant-media-accordion' ) => array(
+					array( 'closed_show', 'segmented', __( 'Closed items show', 'relevant-media-accordion' ), '', array( 'title' => __( 'Title only', 'relevant-media-accordion' ), 'text' => __( 'Title + text', 'relevant-media-accordion' ) ) ),
+					array( 'closed_lines', 'segmented', __( 'Lines of text', 'relevant-media-accordion' ), __( 'The start of the item\'s Text. Opening the item shows all of it, and the button.', 'relevant-media-accordion' ), array( '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6' ), array( 'closed_show' => array( 'text' ) ) ),
+				),
 			),
 		),
 		'layout'    => array(

@@ -150,6 +150,20 @@ rma_t( 'shortcode: none on phones when images are hidden there', false === strpo
 $html = rma_render_accordion( array( array( 'title' => 'Image only' ) ), rma_sanitize_settings( array() ) );
 rma_t( 'shortcode: without one, as before', false !== strpos( $html, '<div class="rma-media" aria-hidden="true"><div' ) && false === strpos( $html, 'data-index="0" aria-hidden' ) );
 
+/* ---------- Closed items: the first lines of the text ---------- */
+
+$items = rma_sanitize_items( array(
+	array( 'title' => 'One', 'text' => '<p>First &amp; <a href="/x">link</a></p><ul><li>a</li><li>b</li></ul>' ),
+	array( 'title' => 'No text' ),
+) );
+$html = rma_render_accordion( $items, rma_sanitize_settings( array() ) );
+rma_t( 'closed: title only by default', false === strpos( $html, 'rma-teaser' ) && false === strpos( $html, 'rma-fold' ) && false === strpos( $html, '--rma-lines' ) );
+$html = rma_render_accordion( $items, rma_sanitize_settings( array( 'closed_show' => 'text', 'closed_lines' => '3', 'closed_lines_mobile' => '4', 'closed_lines_tablet' => '99' ) ) );
+rma_t( 'closed: the text, plain, once', 1 === substr_count( $html, 'rma-teaser' ) && false !== strpos( $html, '<p>First &amp; link a b</p>' ) );
+rma_t( 'closed: lines per device', false !== strpos( $html, '--rma-lines:3;' ) && false !== strpos( $html, '--rma-lines-m:4;' ) && false === strpos( $html, '--rma-lines-t' ) );
+rma_t( 'closed: tags stay closed', substr_count( $html, '<div' ) === substr_count( $html, '</div>' ) );
+rma_t( 'closed: a line is not lost between words', 'a b c' === rma_closed_text( "a<br>b&nbsp;\n c" ) );
+
 /* ---------- Saved accordions ---------- */
 
 $draft = wp_insert_post( array( 'post_type' => 'rma_accordion', 'post_status' => 'draft', 'post_title' => 'rma test draft' ) );

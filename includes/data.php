@@ -29,6 +29,11 @@ function rma_settings_defaults() {
 		'open_first'     => 'yes',
 		'multiple'       => '',
 		'collapsible'    => 'yes',
+		// A closed item: its title, or also the first lines of its text (tablet, mobile: empty takes the larger device's).
+		'closed_show'         => 'title',
+		'closed_lines'        => '2',
+		'closed_lines_tablet' => '',
+		'closed_lines_mobile' => '',
 		'title_tag'      => 'h3',
 		// The button, as Relevant Slider's (Button page): style, shape and size as WoodMart's buttons.
 		'button_style'            => 'flat',
@@ -201,6 +206,10 @@ function rma_setting_choices() {
 		'button_icon_type' => array( 'none', 'set', 'image' ),
 		'button_icon'    => array_keys( rma_button_icons() ),
 		'button_icon_side' => array( 'right', 'left' ),
+		'closed_show'         => array( 'title', 'text' ),
+		'closed_lines'        => array( '1', '2', '3', '4', '5', '6' ),
+		'closed_lines_tablet' => array( '', '1', '2', '3', '4', '5', '6' ),
+		'closed_lines_mobile' => array( '', '1', '2', '3', '4', '5', '6' ),
 		'list_width'     => array( '50', '40', '45', '55', '60' ),
 		'image_position_tablet' => array( '', 'right', 'left' ),
 		'list_width_tablet'     => array( '', '40', '45', '50', '55', '60' ),

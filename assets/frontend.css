@@ -10,6 +10,8 @@
 	--rma-text: var(--wd-text-color, #55616b);
 	--rma-border: rgba(0, 0, 0, .12);
 	--rma-icon: 2.5em;
+	/* Where the text starts under a title with an icon: the icon (2.5em of .9 of the title's size) and the gap after it. */
+	--rma-indent: calc(var(--rma-title-size, clamp(1.08rem, 1.05rem + .35vw, 1.35rem)) * 2.25 + 16px);
 	--rma-speed: .45s;
 	--rma-ease: cubic-bezier(.2, .7, .2, 1);
 	--rma-sticky-top: 100px;
@@ -145,13 +147,38 @@
 	transition: opacity .3s ease, transform var(--rma-speed) var(--rma-ease);
 }
 .rma-item.is-open .rma-body { opacity: 1; transform: none; transition-delay: .08s; }
-.rma-item.has-icon .rma-body { padding-left: calc(var(--rma-icon) + 16px); }
+.rma-item.has-icon .rma-body { padding-left: var(--rma-indent); }
 
 .rma-text > :first-child { margin-top: 0; }
 .rma-text > :last-child { margin-bottom: 0; }
 .rma-text p { color: inherit; }
 
 .rma-action { margin: 20px 0 0; }
+
+/* Closed items with the first lines of their text: those lines and the panel share one place,
+   so opening grows from them to the whole text. */
+.rma-fold { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.rma-fold > * { grid-area: 1 / 1; }
+.rma-teaser { padding: 0 0 26px; color: var(--rma-text); cursor: pointer; transition: opacity .2s ease .15s; }
+.rma-item.has-icon .rma-teaser { padding-left: var(--rma-indent); }
+.rma .rma-teaser p {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: var(--rma-lines, 2);
+	margin: 0;
+	overflow: hidden;
+	color: inherit;
+}
+.rma-item.is-open .rma-teaser { opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility 0s linear .15s; }
+.rma-fold .rma-body { transform: none; }
+.rma-item:has(.rma-teaser:hover) .rma-title { opacity: 1; }
+@media (max-width: 1024px) {
+	.rma .rma-teaser p { -webkit-line-clamp: var(--rma-lines-t, var(--rma-lines, 2)); }
+}
+@media (max-width: 768.98px) {
+	.rma .rma-teaser p { -webkit-line-clamp: var(--rma-lines-m, var(--rma-lines-t, var(--rma-lines, 2))); }
+	.rma-item.has-icon .rma-teaser { padding-left: 0; }
+}
 
 /* The button, as Relevant Slider's (Button page): styles, shapes and sizes as WoodMart's buttons,
    its Theme Settings' typography where there is that theme. Empty colors: the accent. */
@@ -302,7 +329,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.rma { --rma-speed: 0s; }
-	.rma-media-item, .rma-media-item--shortcode.is-active, .rma-body { transition: none; }
+	.rma-media-item, .rma-media-item--shortcode.is-active, .rma-body, .rma-teaser, .rma-item.is-open .rma-teaser { transition: none; }
 }
 
 /* ---------- Tablet (769–1024px): its own layout, else the desktop's ---------- */
@@ -338,6 +365,7 @@
 
 /* The title's size on tablet and mobile: its own, else the larger device's. */
 @media (max-width: 1024px) {
+	.rma { --rma-indent: calc(var(--rma-title-size-t, var(--rma-title-size, clamp(1.08rem, 1.05rem + .35vw, 1.35rem))) * 2.25 + 16px); }
 	.rma .rma-heading { font-size: var(--rma-title-size-t, var(--rma-title-size, clamp(1.08rem, 1.05rem + .35vw, 1.35rem))); line-height: var(--rma-title-lh-t, var(--rma-title-lh, 1.3)); }
 }
 @media (max-width: 768.98px) {

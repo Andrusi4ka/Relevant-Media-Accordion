@@ -59,6 +59,14 @@ function rma_item_shortcode( $item ) {
 	}
 }
 
+/** The start of an item's text for its closed state: plain, in one run (paragraphs and list items a space apart). */
+function rma_closed_text( $text ) {
+	$text = preg_replace( '~<(?:br|/?(?:p|div|li|ul|ol|h[1-6]|blockquote|tr|td|th|figure|figcaption|pre))\b~i', ' $0', (string) $text );
+	$text = trim( preg_replace( '/(?:\s|&nbsp;|\x{00A0})+/u', ' ', wp_strip_all_tags( $text ) ) );
+	// More than six lines ever show.
+	return wp_html_excerpt( $text, 1500 );
+}
+
 function rma_render_accordion( $items, $settings, $extra = array() ) {
 	global $rma_in_shortcode;
 	if ( ! $items || $rma_in_shortcode ) {
@@ -162,6 +170,14 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 			$vars[ $var ] = $s[ $key ];
 		}
 	}
+	$closed_text = 'text' === $s['closed_show'];
+	if ( $closed_text ) {
+		foreach ( array( 'closed_lines' => '--rma-lines', 'closed_lines_tablet' => '--rma-lines-t', 'closed_lines_mobile' => '--rma-lines-m' ) as $key => $var ) {
+			if ( '' !== $s[ $key ] ) {
+				$vars[ $var ] = $s[ $key ];
+			}
+		}
+	}
 	$style = '';
 	foreach ( $vars as $var => $val ) {
 		$style .= $var . ':' . $val . ';';
@@ -237,6 +253,9 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 			$inline_image = '<figure class="rma-inline-media">' . wp_get_attachment_image( $image_id, $image_size, false, array( 'loading' => 'lazy', 'sizes' => '100vw' ) ) . '</figure>';
 		}
 
+		// Closed, the first lines of the text show under the title; opening swaps them for the whole of it.
+		$teaser = $closed_text ? rma_closed_text( $item['text'] ) : '';
+
 		$list .= '<div class="rma-item' . ( $is_open ? ' is-open' : '' ) . ( '' !== $icon ? ' has-icon' : '' ) . '" data-index="' . $i . '">'
 			. '<' . $title_tag . ' class="rma-heading">'
 			. '<button type="button" class="rma-trigger" id="' . esc_attr( $t_id ) . '" aria-expanded="' . ( $is_open ? 'true' : 'false' ) . '" aria-controls="' . esc_attr( $p_id ) . '">'
@@ -244,8 +263,10 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 			. '<span class="rma-title">' . esc_html( $item['title'] ) . '</span>'
 			. '<span class="rma-chevron" aria-hidden="true"></span>'
 			. '</button></' . $title_tag . '>'
+			. ( '' !== $teaser ? '<div class="rma-fold"><div class="rma-teaser"><div class="rma-text"><p>' . esc_html( $teaser ) . '</p></div></div>' : '' )
 			. '<div class="rma-panel" id="' . esc_attr( $p_id ) . '" role="region" aria-labelledby="' . esc_attr( $t_id ) . '">'
 			. '<div class="rma-panel-inner"><div class="rma-body">' . $inline_image . $body . '</div></div></div>'
+			. ( '' !== $teaser ? '</div>' : '' )
 			. '</div>';
 
 		// The side image (or shortcode) of this item; the first one shows while nothing is open.

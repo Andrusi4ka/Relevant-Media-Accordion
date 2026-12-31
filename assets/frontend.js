@@ -131,6 +131,11 @@
 
 	document.addEventListener('click', function (e) {
 		var trigger = e.target.closest ? e.target.closest('.rma-trigger') : null;
+		// The lines of text a closed item shows open it too, unless they are being selected.
+		var teaser = !trigger && e.target.closest ? e.target.closest('.rma-teaser') : null;
+		if (teaser && !String(window.getSelection ? window.getSelection() : '')) {
+			trigger = teaser.closest('.rma-item').querySelector('.rma-trigger');
+		}
 		if (trigger) {
 			toggle(trigger);
 		}

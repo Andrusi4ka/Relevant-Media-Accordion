@@ -36,6 +36,8 @@ Each device field (Desktop, Tablet, Mobile) has its own key: `{key}_tablet`, `{k
 | Page | Param | Values |
 |---|---|---|
 | Behaviour | `open_first`, `multiple`, `collapsible` | `yes` or empty |
+| Behaviour | `closed_show` | `title` (default) or `text`: closed items also show the first lines of their text |
+| Behaviour | `closed_lines` (+ tablet, mobile) | 1 to 6; default 2 |
 | Layout | `image_position` (+ tablet) | `right` or `left` |
 | Layout | `list_width` (+ tablet) | 40 to 60 (%) |
 | Layout | `gap` (+ tablet) | a length in px, %, rem, em, vw or vh; empty: 56px |

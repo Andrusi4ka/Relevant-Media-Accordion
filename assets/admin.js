@@ -668,6 +668,7 @@
 			};
 			var iconType = field('icon_type').filter(':checked').val() || 'none';
 			items.push({
+				text: $.trim((field('text').val() || '').replace(/<[^>]*>|&nbsp;/g, '')) !== '',
 				button: $.trim(field('btn_url').val() || '') !== '',
 				icon: 'none' !== iconType && (iconType !== 'image' || field('icon_image').val()),
 				image: field('media_type').filter(':checked').val() === 'shortcode' ? ($.trim(field('shortcode').val() || '') !== '' && 'shortcode') : !!field('image').val()
@@ -719,7 +720,9 @@
 		}
 		var items = sketchItems();
 		if (!items.length) {
-			items = [{ button: true, icon: false, image: true }, { button: true, icon: false, image: true }, { button: true, icon: false, image: true }];
+			items = [0, 1, 2].map(function () {
+				return { text: true, button: true, icon: false, image: true };
+			});
 		}
 		if (openSet === null) {
 			openSet = 'yes' === setting('open_first') ? [0] : [];
@@ -757,13 +760,15 @@
 					body += imageSketch(it.image, ratio, radius, height);
 				}
 				body += bars(3, 'rma-pv-line--text') + (it.button ? buttonSketch() : '');
+			} else if (it.text && 'text' === setting('closed_show')) {
+				body = bars(parseInt(own('closed_lines'), 10) || 2, 'rma-pv-line--text');
 			}
 			list += '<div class="rma-pv-item' + (open ? ' is-open' : '') + (it.icon ? ' has-icon' : '') + '">'
 				+ '<button type="button" class="rma-pv-head" data-rma-pv-item="' + i + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
 				+ (it.icon ? '<span class="rma-pv-icon"></span>' : '')
 				+ '<span class="rma-pv-line rma-pv-line--title" style="width:' + (46 + (i * 17) % 30) + '%"></span>'
 				+ ('yes' === setting('show_sign') ? '<span class="rma-pv-sign"></span>' : '') + '</button>'
-				+ (open ? '<div class="rma-pv-body">' + body + '</div>' : '') + '</div>';
+				+ (body ? '<div class="rma-pv-body">' + body + '</div>' : '') + '</div>';
 		});
 
 		var tablet = 'tablet' === device;
