@@ -85,6 +85,9 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 
 ## Changelog
 
+### 0.7.2
+- A Relevant Slider with Height Auto on some devices only fills the frame on those too, without scrolling.
+
 ### 0.7.1
 - A Relevant Slider with Height Auto beside an item fills the frame exactly: in a WPBakery column it grew as an item opened, and the frame scrolled.
 
