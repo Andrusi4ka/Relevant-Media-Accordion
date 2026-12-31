@@ -4,7 +4,7 @@ Tags: accordion, image, list, wpbakery, block
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.6.1
+Stable tag: 0.7.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -16,6 +16,8 @@ Relevant Media Accordion adds a "Media Accordion" menu where you build accordion
 
 * Settings in pages and tabs: Behaviour, Layout, Style (Items, Title, Text, Image, Button), Custom.
 * Values per device (desktop, tablet, mobile) for the layout, the image, the title, the text and the items.
+* Layouts: Accordion, Cover, Split, Tabs.
+* An image or a shortcode beside each item.
 * Item styles: Lines, Cards, Bordered, Minimal, None.
 * Button in one look for every item: style, shape, size, icon and colors.
 * A color picker with an eyedropper and the theme's colors; a layout preview.
@@ -39,6 +41,13 @@ Bundles [Pickr](https://github.com/simonwep/pickr) (MIT) and [Plugin Update Chec
 Deleting it under Plugins removes its accordions with their items and settings. The images stay in the media library. Deactivating it removes nothing.
 
 == Changelog ==
+
+= 0.7.0 =
+* Three new layouts beside the accordion: Cover (the image behind large titles), Split (the image between two columns of items) and Tabs (the items in a row under a wide image). An item shows on hover or on click.
+* A shortcode instead of the image beside an item: a slider, a form, a map.
+* Closed items can show the first lines of their text, 1 to 6 per device.
+* Settings: sliders for the list width (now any value from 20 to 80%) and the lines of text, pictures for the layout and the item style.
+* In items with an icon the text starts exactly under the title.
 
 = 0.6.1 =
 * The plugin's icon, animated, and screenshots for Plugin Monitor.

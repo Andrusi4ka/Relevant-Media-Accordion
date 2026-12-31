@@ -67,7 +67,7 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 
 ## Behaviour
 
-- At 768 px and below the side image is hidden, and each open item shows its own image above its text.
+- Layout Accordion: at 768 px and below the side image is hidden, and each open item shows its own image above its text.
 - A shortcode instead of the image is on the page once: beside the list, and at 768 px and below the script moves it into its item (two copies of a form or a slider would share their ids). Beside the list it fills the frame and scrolls when taller; on phones it grows. A Media Accordion inside a shortcode shows nothing, so one cannot contain itself.
 - The titles are real buttons with `aria-expanded`. Arrow keys, Home and End move between the titles.
 - The script uses one delegated listener, so the element also works in the WPBakery front-end editor.
@@ -84,6 +84,13 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 - **Deleting** the plugin under Plugins (`uninstall.php`) removes its accordions with their items and settings and the update check's stored state, and tells the centre. Images stay in the media library. Deactivating removes nothing.
 
 ## Changelog
+
+### 0.7.0
+- Three new layouts beside the accordion: Cover (the image behind large titles), Split (the image between two columns of items) and Tabs (the items in a row under a wide image). An item shows on hover or on click.
+- A shortcode instead of the image beside an item: a slider, a form, a map.
+- Closed items can show the first lines of their text, 1 to 6 per device.
+- Settings: sliders for the list width (now any value from 20 to 80%) and the lines of text, pictures for the layout and the item style.
+- In items with an icon the text starts exactly under the title.
 
 ### 0.6.1
 - The plugin's icon (animated: each item opens in turn and the picture changes) and screenshots for Plugin Monitor (`docs/`).
