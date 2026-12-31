@@ -18,6 +18,8 @@ function rma_item_defaults() {
 		'btn_url'          => '',
 		'btn_new_tab'      => '',
 		'image'            => 0,
+		'media_type'       => 'image', // image | shortcode: what shows beside the list
+		'shortcode'        => '',
 	);
 }
 
@@ -292,9 +294,11 @@ function rma_sanitize_items( $input ) {
 			'btn_url'          => esc_url_raw( trim( (string) $raw['btn_url'] ) ),
 			'btn_new_tab'      => ! empty( $raw['btn_new_tab'] ) ? '1' : '',
 			'image'            => absint( $raw['image'] ),
+			'media_type'       => 'shortcode' === $raw['media_type'] ? 'shortcode' : 'image',
+			'shortcode'        => is_scalar( $raw['shortcode'] ) ? trim( wp_kses_post( (string) $raw['shortcode'] ) ) : '',
 		);
 		// An entirely empty row (a new item left unfilled) is dropped.
-		if ( '' === trim( wp_strip_all_tags( $item['title'] ) ) && '' === trim( wp_strip_all_tags( $item['text'] ) ) && ! $item['image'] ) {
+		if ( '' === trim( wp_strip_all_tags( $item['title'] ) ) && '' === trim( wp_strip_all_tags( $item['text'] ) ) && ! $item['image'] && '' === $item['shortcode'] ) {
 			continue;
 		}
 		$items[] = $item;

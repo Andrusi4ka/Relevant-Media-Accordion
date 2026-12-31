@@ -27,7 +27,7 @@ Data: post type `rma_accordion`, meta `_rma_items` (array of items) and `_rma_se
 | Icon | `icon_type`: `none`, `builtin`, `image`, or `fontawesome` (older content only) | `icon` is a key of the built-in set (includes/icons.php), `icon_image` an attachment ID (SVG works with Safe SVG). |
 | Text | `text` | Basic HTML is allowed. |
 | Button | `btn_text`, `btn_url`, `btn_new_tab` | No link: no button. |
-| Image | `image` | An attachment ID. |
+| Beside the list | `media_type`: `image` (default) or `shortcode` | `image` is an attachment ID; `shortcode` any shortcode, e.g. `[wp_swiper id="12"]`, run once and shown in the image's frame. |
 
 ## Settings
 
@@ -63,6 +63,7 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 ## Behaviour
 
 - At 768 px and below the side image is hidden, and each open item shows its own image above its text.
+- A shortcode instead of the image is on the page once: beside the list, and at 768 px and below the script moves it into its item (two copies of a form or a slider would share their ids). Beside the list it fills the frame and scrolls when taller; on phones it grows. A Media Accordion inside a shortcode shows nothing, so one cannot contain itself.
 - The titles are real buttons with `aria-expanded`. Arrow keys, Home and End move between the titles.
 - The script uses one delegated listener, so the element also works in the WPBakery front-end editor.
 - The plugin depends on no theme and no page builder. The block and the WPBakery element are added only where those editors are active.

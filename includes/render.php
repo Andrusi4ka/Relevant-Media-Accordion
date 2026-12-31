@@ -42,8 +42,26 @@ function rma_button_label( $text, $icon, $side ) {
 	return 'left' === $side ? $icon . $text : $text . $icon;
 }
 
+/**
+ * What an item's shortcode shows, '' when the item has an image instead. While it runs, accordions
+ * in it show nothing (rma_render_accordion): one inside itself would never end.
+ */
+function rma_item_shortcode( $item ) {
+	global $rma_in_shortcode;
+	if ( 'shortcode' !== $item['media_type'] || '' === trim( $item['shortcode'] ) ) {
+		return '';
+	}
+	$rma_in_shortcode = true;
+	try {
+		return trim( do_shortcode( wp_kses_post( $item['shortcode'] ) ) );
+	} finally {
+		$rma_in_shortcode = false;
+	}
+}
+
 function rma_render_accordion( $items, $settings, $extra = array() ) {
-	if ( ! $items ) {
+	global $rma_in_shortcode;
+	if ( ! $items || $rma_in_shortcode ) {
 		return '';
 	}
 	$s     = wp_parse_args( $settings, rma_settings_defaults() );
@@ -169,10 +187,16 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 		}
 	}
 
+	// Items saved before a field was added get its default.
+	$items = array_map( function ( $item ) {
+		return wp_parse_args( $item, rma_item_defaults() );
+	}, array_values( $items ) );
+
 	$list  = '';
 	$media = '';
-	foreach ( array_values( $items ) as $i => $item ) {
-		$item     = wp_parse_args( $item, rma_item_defaults() );
+	// The images only repeat the text for the eye; a shortcode (a form, a slider) is for everyone.
+	$has_shortcode = in_array( 'shortcode', wp_list_pluck( $items, 'media_type' ), true );
+	foreach ( $items as $i => $item ) {
 		$is_open  = $open_first && 0 === $i;
 		$image_id = absint( $item['image'] );
 		$t_id     = $uid . '-t' . $i;
@@ -202,8 +226,14 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 				. ( $item['btn_new_tab'] ? ' target="_blank" rel="noopener"' : '' )
 				. '>' . rma_button_label( $label, $btn_icon, $s['button_icon_side'] ) . '</a></p>';
 		}
+		$shortcode    = rma_item_shortcode( $item );
 		$inline_image = '';
-		if ( $image_id && 'hide' !== $s['mobile_image'] ) {
+		if ( 'shortcode' === $item['media_type'] ) {
+			// Printed once, beside the list; on phones frontend.js moves it here.
+			if ( '' !== $shortcode && 'hide' !== $s['mobile_image'] ) {
+				$inline_image = '<div class="rma-inline-media rma-inline-media--shortcode" data-rma-slot="' . $i . '"></div>';
+			}
+		} elseif ( $image_id && 'hide' !== $s['mobile_image'] ) {
 			$inline_image = '<figure class="rma-inline-media">' . wp_get_attachment_image( $image_id, $image_size, false, array( 'loading' => 'lazy', 'sizes' => '100vw' ) ) . '</figure>';
 		}
 
@@ -218,8 +248,14 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 			. '<div class="rma-panel-inner"><div class="rma-body">' . $inline_image . $body . '</div></div></div>'
 			. '</div>';
 
-		// The side image of this item; the first one shows while nothing is open.
-		$media .= '<figure class="rma-media-item' . ( 0 === $i ? ' is-active' : '' ) . '" data-index="' . $i . '">'
+		// The side image (or shortcode) of this item; the first one shows while nothing is open.
+		if ( '' !== $shortcode ) {
+			$media .= '<div class="rma-media-item rma-media-item--shortcode' . ( 0 === $i ? ' is-active' : '' ) . '" data-index="' . $i . '">'
+				. '<div class="rma-shortcode">' . $shortcode . '</div></div>';
+			continue;
+		}
+		$image_id = 'shortcode' === $item['media_type'] ? 0 : $image_id;
+		$media   .= '<figure class="rma-media-item' . ( 0 === $i ? ' is-active' : '' ) . '" data-index="' . $i . '"' . ( $has_shortcode ? ' aria-hidden="true"' : '' ) . '>'
 			. ( $image_id ? wp_get_attachment_image( $image_id, $image_size, false, array( 'loading' => 0 === $i ? 'eager' : 'lazy', 'sizes' => $sizes ) ) : '<span class="rma-media-empty"></span>' )
 			. '</figure>';
 	}
@@ -229,6 +265,6 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 		. ' style="' . esc_attr( $style ) . '"'
 		. ' data-rma data-multiple="' . ( 'yes' === $s['multiple'] ? '1' : '0' ) . '" data-collapsible="' . ( 'yes' === $s['collapsible'] ? '1' : '0' ) . '">'
 		. '<div class="rma-list">' . $list . '</div>'
-		. '<div class="rma-media" aria-hidden="true"><div class="rma-media-frame">' . $media . '</div></div>'
+		. '<div class="rma-media"' . ( $has_shortcode ? '' : ' aria-hidden="true"' ) . '><div class="rma-media-frame">' . $media . '</div></div>'
 		. '</div>';
 }

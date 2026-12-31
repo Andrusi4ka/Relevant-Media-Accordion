@@ -68,13 +68,13 @@ function rma_item_row( $i, $item ) {
 	};
 	$plain = trim( wp_strip_all_tags( $item['title'] ) );
 	$title = '' !== $plain ? $plain : __( 'New item', 'relevant-media-accordion' );
-	$thumb = $item['image'] ? wp_get_attachment_image_url( absint( $item['image'] ), 'thumbnail' ) : '';
+	$thumb = $item['image'] && 'shortcode' !== $item['media_type'] ? wp_get_attachment_image_url( absint( $item['image'] ), 'thumbnail' ) : '';
 	?>
 	<li class="rma-row" data-rma-row>
 		<div class="rma-row-head">
 			<span class="rma-handle dashicons dashicons-move" title="<?php esc_attr_e( 'Drag to reorder', 'relevant-media-accordion' ); ?>" aria-hidden="true"></span>
 			<span class="rma-row-no"></span>
-			<span class="rma-row-thumb" data-rma-thumb><?php if ( $thumb ) : ?><img src="<?php echo esc_url( $thumb ); ?>" alt=""><?php endif; ?></span>
+			<span class="rma-row-thumb" data-rma-thumb><?php if ( $thumb ) : ?><img src="<?php echo esc_url( $thumb ); ?>" alt=""><?php elseif ( 'shortcode' === $item['media_type'] ) : ?><span class="dashicons dashicons-shortcode" aria-hidden="true"></span><?php endif; ?></span>
 			<button type="button" class="rma-row-title" data-rma-toggle aria-expanded="false"><?php echo esc_html( $title ); ?></button>
 			<span class="rma-row-tools">
 				<button type="button" class="rma-tool" data-rma-duplicate title="<?php esc_attr_e( 'Duplicate', 'relevant-media-accordion' ); ?>"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( 'Duplicate', 'relevant-media-accordion' ); ?></span></button>
@@ -147,8 +147,22 @@ function rma_item_row( $i, $item ) {
 
 				<div class="rma-col rma-col--image">
 					<div class="rma-block">
-						<p class="rma-subheading"><?php esc_html_e( 'Image', 'relevant-media-accordion' ); ?></p>
-						<?php rma_media_field( $name( 'image' ), $item['image'], 'image' ); ?>
+						<p class="rma-subheading"><?php esc_html_e( 'Beside the list', 'relevant-media-accordion' ); ?></p>
+						<div class="rma-field">
+							<?php
+							rma_segmented( $name( 'media_type' ), array(
+								'image'     => __( 'Image', 'relevant-media-accordion' ),
+								'shortcode' => __( 'Shortcode', 'relevant-media-accordion' ),
+							), $item['media_type'], 'data-rma-media-type' );
+							?>
+						</div>
+						<div data-rma-media-panel="image">
+							<?php rma_media_field( $name( 'image' ), $item['image'], 'image' ); ?>
+						</div>
+						<div data-rma-media-panel="shortcode">
+							<textarea class="widefat code" rows="4" name="<?php echo esc_attr( $name( 'shortcode' ) ); ?>" placeholder="[wp_swiper id=&quot;123&quot;]" aria-label="<?php esc_attr_e( 'Shortcode', 'relevant-media-accordion' ); ?>" spellcheck="false"><?php echo esc_textarea( $item['shortcode'] ); ?></textarea>
+							<p class="rma-help"><?php esc_html_e( 'A slider, a form, a map… It fills the image\'s frame (Settings, Style, Image); what is taller scrolls in it. A Relevant Slider fills it with its Height set to Auto. Not another Media Accordion.', 'relevant-media-accordion' ); ?></p>
+						</div>
 						<p class="rma-help"><?php esc_html_e( 'Shown beside the list while this item is open.', 'relevant-media-accordion' ); ?></p>
 					</div>
 				</div>

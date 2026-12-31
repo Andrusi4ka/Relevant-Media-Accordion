@@ -108,6 +108,15 @@ $items = array(
 	array( 'title' => 'A & <B>', 'text' => 'Text', 'btn_url' => 'https://example.com/', 'btn_text' => 'Go' ),
 	array( 'title' => 'Second', 'text' => 'More' ),
 );
+// Items as saved by an older version (fields missing) must not raise a notice.
+$notices = 0;
+set_error_handler( function () use ( &$notices ) {
+	$notices++;
+	return true;
+} );
+rma_render_accordion( $items, array() );
+restore_error_handler();
+rma_t( 'render: items of an older version, no notices', 0 === $notices );
 $html = rma_render_accordion( $items, rma_sanitize_settings( array( 'item_style' => 'bordered', 'show_sign' => '', 'image_frame' => 'custom', 'image_height' => '480px', 'title_tag' => 'h2' ) ) );
 rma_t( 'render: title escaped', false !== strpos( $html, 'A &amp; &lt;B&gt;' ) );
 rma_t( 'render: classes', false !== strpos( $html, 'rma--items-bordered' ) && false !== strpos( $html, 'rma--no-sign' ) && false !== strpos( $html, 'rma--frame-custom' ) );
@@ -117,6 +126,30 @@ rma_t( 'render: one button, only with a link', 1 === substr_count( $html, 'class
 rma_t( 'render: accessible trigger', false !== strpos( $html, 'aria-expanded="false"' ) && false !== strpos( $html, 'role="region"' ) );
 rma_t( 'render: nothing without items', '' === rma_render_accordion( array(), array() ) );
 
+/* ---------- A shortcode instead of the image ---------- */
+
+add_shortcode( 'rma_test_box', function ( $atts ) {
+	return '<form id="rma-test-form" data-n="' . esc_attr( isset( $atts['n'] ) ? $atts['n'] : '' ) . '"></form>';
+} );
+$items = rma_sanitize_items( array(
+	array( 'title' => 'Box', 'media_type' => 'shortcode', 'shortcode' => ' [rma_test_box n="7"]<script>alert(1)</script> ', 'image' => 12 ),
+	array( 'title' => 'Plain', 'media_type' => 'nope', 'shortcode' => array( 'x' ) ),
+	array( 'title' => '', 'media_type' => 'shortcode', 'shortcode' => '[rma_test_box]' ),
+	array( 'title' => 'Old' ),
+) );
+rma_t( 'shortcode: kept, scripts out', 'shortcode' === $items[0]['media_type'] && 0 === strpos( $items[0]['shortcode'], '[rma_test_box n="7"]' ) && false === stripos( $items[0]['shortcode'], '<script' ) );
+rma_t( 'shortcode: unknown type is the image', 'image' === $items[1]['media_type'] && '' === $items[1]['shortcode'] );
+rma_t( 'shortcode: a row with only one is kept', 4 === count( $items ) );
+rma_t( 'shortcode: old items show their image', 'image' === $items[3]['media_type'] );
+$html = rma_render_accordion( $items, rma_sanitize_settings( array() ) );
+rma_t( 'shortcode: runs, once per item', 1 === substr_count( $html, 'data-n="7"' ) && 2 === substr_count( $html, 'id="rma-test-form"' ) );
+rma_t( 'shortcode: a place for it on phones', 2 === substr_count( $html, 'data-rma-slot=' ) );
+rma_t( 'shortcode: not hidden from screen readers', false !== strpos( $html, '<div class="rma-media"><div' ) && 2 === substr_count( $html, 'data-index="1" aria-hidden="true"' ) + substr_count( $html, 'data-index="3" aria-hidden="true"' ) );
+$html = rma_render_accordion( $items, rma_sanitize_settings( array( 'mobile_image' => 'hide' ) ) );
+rma_t( 'shortcode: none on phones when images are hidden there', false === strpos( $html, 'data-rma-slot=' ) );
+$html = rma_render_accordion( array( array( 'title' => 'Image only' ) ), rma_sanitize_settings( array() ) );
+rma_t( 'shortcode: without one, as before', false !== strpos( $html, '<div class="rma-media" aria-hidden="true"><div' ) && false === strpos( $html, 'data-index="0" aria-hidden' ) );
+
 /* ---------- Saved accordions ---------- */
 
 $draft = wp_insert_post( array( 'post_type' => 'rma_accordion', 'post_status' => 'draft', 'post_title' => 'rma test draft' ) );
@@ -124,6 +157,10 @@ update_post_meta( $draft, '_rma_items', array( array( 'title' => 'Hidden' ) ) );
 rma_t( 'saved: a draft does not show', null === rma_get_saved( $draft ) && '' === rma_shortcode( array( 'id' => $draft ) ) );
 wp_update_post( array( 'ID' => $draft, 'post_status' => 'publish' ) );
 rma_t( 'saved: published shows', false !== strpos( rma_shortcode( array( 'id' => $draft ) ), 'Hidden' ) );
+update_post_meta( $draft, '_rma_items', array( array( 'title' => 'Itself', 'media_type' => 'shortcode', 'shortcode' => '[rel_media_accordion id="' . $draft . '"][rma_test_box]' ) ) );
+$html = do_shortcode( '[rel_media_accordion id="' . $draft . '"]' );
+rma_t( 'shortcode: an accordion in itself ends', 1 === substr_count( $html, 'data-rma ' ) && false !== strpos( $html, 'rma-test-form' ) );
+rma_t( 'shortcode: the next accordion shows again', false !== strpos( rma_shortcode( array( 'id' => $draft ) ), 'Itself' ) );
 wp_delete_post( $draft, true );
 rma_t( 'saved: other post types refused', null === rma_get_saved( (int) get_option( 'page_on_front' ) ?: 1 ) );
 

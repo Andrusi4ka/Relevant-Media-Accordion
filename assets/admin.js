@@ -82,6 +82,23 @@
 		$row.find('[data-rma-icon-panel]').each(function () {
 			this.hidden = this.getAttribute('data-rma-icon-panel') !== type;
 		});
+		var media = $row.find('[data-rma-media-type] input:checked').val() || 'image';
+		$row.find('[data-rma-media-panel]').each(function () {
+			this.hidden = this.getAttribute('data-rma-media-panel') !== media;
+		});
+	}
+
+	/* The small picture in the row's head: the image chosen, or a sign for a shortcode. */
+	function syncThumb($row) {
+		var $thumb = $row.find('[data-rma-thumb]').empty();
+		if ($row.find('[data-rma-media-type] input:checked').val() === 'shortcode') {
+			$('<span class="dashicons dashicons-shortcode" aria-hidden="true"></span>').appendTo($thumb);
+			return;
+		}
+		var src = $row.find('[data-rma-media="image"] .rma-media-preview img').attr('src');
+		if (src) {
+			$('<img alt="">').attr('src', src).appendTo($thumb);
+		}
 	}
 
 	function setOpen($row, open) {
@@ -144,6 +161,12 @@
 
 	$admin.on('change', '[data-rma-icon-type] input', function () {
 		syncIconPanels($(this).closest('[data-rma-row]'));
+	});
+
+	$admin.on('change', '[data-rma-media-type] input', function () {
+		var $row = $(this).closest('[data-rma-row]');
+		syncIconPanels($row);
+		syncThumb($row);
 	});
 
 	$admin.on('click', '[data-rma-duplicate]', function () {
@@ -647,7 +670,7 @@
 			items.push({
 				button: $.trim(field('btn_url').val() || '') !== '',
 				icon: 'none' !== iconType && (iconType !== 'image' || field('icon_image').val()),
-				image: !!field('image').val()
+				image: field('media_type').filter(':checked').val() === 'shortcode' ? ($.trim(field('shortcode').val() || '') !== '' && 'shortcode') : !!field('image').val()
 			});
 		});
 		return items;
@@ -687,7 +710,7 @@
 	function imageSketch(has, ratio, radius, height) {
 		var style = 'border-radius:' + radius + ';' + (height ? 'height:' + height + ';' : 'aspect-ratio:' + ratio + ';');
 		return '<div class="rma-pv-image' + (has ? '' : ' is-empty') + '" style="' + style + '">'
-			+ (has ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-6 4 4 3-3 6 5" /><circle cx="16" cy="8" r="2" /></svg>' : '') + '</div>';
+			+ (has ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + (has === 'shortcode' ? '<path d="M8 4H4v16h4M16 4h4v16h-4M14 8l-4 8" />' : '<path d="M3 18l5-6 4 4 3-3 6 5" /><circle cx="16" cy="8" r="2" />') + '</svg>' : '') + '</div>';
 	}
 
 	function renderPreview() {

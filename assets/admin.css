@@ -147,6 +147,7 @@
 	background: var(--rma-card);
 }
 .rma-row-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rma-row-thumb .dashicons { width: 100%; height: 100%; color: var(--rma-muted); font-size: 20px; line-height: 33px; text-align: center; }
 .rma-row-title {
 	flex: 1 1 auto;
 	min-width: 0;
@@ -231,7 +232,9 @@
 .rma-icon-choice input:checked + span { border-color: var(--rma-accent); background: var(--rma-accent); color: #fff; }
 .rma-icon-choice input:focus-visible + span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--rma-accent); }
 [data-rma-icon-panel] { margin-top: 10px; }
-[data-rma-icon-panel][hidden] { display: none; }
+[data-rma-icon-panel][hidden],
+[data-rma-media-panel][hidden] { display: none; }
+[data-rma-media-panel] textarea { display: block; resize: vertical; }
 
 /* Media pickers */
 .rma-media-preview {

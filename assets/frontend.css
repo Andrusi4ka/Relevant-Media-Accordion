@@ -248,8 +248,9 @@
 	transition: opacity .6s ease, transform 1.2s var(--rma-ease);
 }
 .rma-media-item.is-active { opacity: 1; transform: none; z-index: 1; }
-.rma-media-item img,
-.rma-inline-media img {
+/* Not the images a shortcode shows (a slider's): those are its own. */
+.rma-media-item:where(:not(.rma-media-item--shortcode)) img,
+.rma-inline-media:where(:not(.rma-inline-media--shortcode)) img {
 	display: block;
 	width: 100%;
 	height: 100%;
@@ -257,9 +258,22 @@
 	object-fit: cover;
 	object-position: var(--rma-object-position, center center);
 }
-.rma--fit-contain .rma-media-item img,
-.rma--fit-contain .rma-inline-media img { object-fit: contain; }
+.rma--fit-contain .rma-media-item:where(:not(.rma-media-item--shortcode)) img,
+.rma--fit-contain .rma-inline-media:where(:not(.rma-inline-media--shortcode)) img { object-fit: contain; }
 .rma-media-empty { display: block; width: 100%; height: 100%; }
+
+/* A shortcode instead of the image: it fills the frame, what is taller scrolls in it. Closed, it is
+   hidden for the keyboard too (an image is only see-through), and not scaled: a slider measures itself. */
+.rma-media-item--shortcode {
+	overflow: auto;
+	visibility: hidden;
+	transform: none;
+	transition: opacity .6s ease, visibility 0s linear .6s;
+}
+.rma-media-item--shortcode.is-active { visibility: visible; transition: opacity .6s ease, visibility 0s; }
+.rma-shortcode { height: 100%; }
+/* Relevant Slider: the corners of tilted photos past its edge are no reason to scroll. */
+.rma-shortcode > .wp-swiper { overflow: clip; }
 
 /* Image inside the item is for small screens only. */
 .rma-inline-media { display: none; margin: 0 0 18px; }
@@ -278,13 +292,17 @@
 		overflow: hidden;
 		border-radius: var(--rma-radius);
 	}
+	/* A shortcode on phones: at least the frame's height, taller when it needs more (no scrolling inside). */
+	.rma-inline-media--shortcode { display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; }
+	.rma-inline-media--shortcode:empty { display: none; }
+	.rma-inline-media--shortcode .rma-shortcode { height: auto; }
 	.rma-item.has-icon .rma-body { padding-left: 0; }
 	.rma .rma-trigger { padding: 18px 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.rma { --rma-speed: 0s; }
-	.rma-media-item, .rma-body { transition: none; }
+	.rma-media-item, .rma-media-item--shortcode.is-active, .rma-body { transition: none; }
 }
 
 /* ---------- Tablet (769–1024px): its own layout, else the desktop's ---------- */
@@ -301,11 +319,11 @@
 @media (max-width: 1024px) {
 	.rma { --rma-aspect-tab: var(--rma-aspect-t, var(--rma-aspect, 4 / 3)); --rma-object-position-tab: var(--rma-object-position-t, var(--rma-object-position, center center)); --rma-radius-tab: var(--rma-radius-t, var(--rma-radius)); }
 	.rma .rma-media-frame { aspect-ratio: var(--rma-aspect-tab); border-radius: var(--rma-radius-tab); }
-	.rma .rma-media-item img { object-position: var(--rma-object-position-tab); }
+	.rma .rma-media-item:where(:not(.rma-media-item--shortcode)) img { object-position: var(--rma-object-position-tab); }
 }
 @media (max-width: 768.98px) {
 	.rma .rma-inline-media { aspect-ratio: var(--rma-aspect-m, var(--rma-aspect-tab)); border-radius: var(--rma-radius-m, var(--rma-radius-tab)); }
-	.rma .rma-inline-media img { object-position: var(--rma-object-position-m, var(--rma-object-position-tab)); }
+	.rma .rma-inline-media:where(:not(.rma-inline-media--shortcode)) img { object-position: var(--rma-object-position-m, var(--rma-object-position-tab)); }
 }
 
 /* ---------- Size "Custom": a height instead of an aspect ratio (400px by default) ---------- */
@@ -315,6 +333,7 @@
 }
 @media (max-width: 768.98px) {
 	.rma.rma--frame-custom .rma-inline-media { aspect-ratio: auto; height: var(--rma-height-m, var(--rma-height-t, var(--rma-height, 400px))); }
+	.rma.rma--frame-custom .rma-inline-media--shortcode { height: auto; min-height: var(--rma-height-m, var(--rma-height-t, var(--rma-height, 400px))); }
 }
 
 /* The title's size on tablet and mobile: its own, else the larger device's. */
