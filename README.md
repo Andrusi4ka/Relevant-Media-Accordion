@@ -85,6 +85,9 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 
 ## Changelog
 
+### 0.7.1
+- A Relevant Slider with Height Auto beside an item fills the frame exactly: in a WPBakery column it grew as an item opened, and the frame scrolled.
+
 ### 0.7.0
 - Three new layouts beside the accordion: Cover (the image behind large titles), Split (the image between two columns of items) and Tabs (the items in a row under a wide image). An item shows on hover or on click.
 - A shortcode instead of the image beside an item: a slider, a form, a map.

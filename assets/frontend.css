@@ -301,6 +301,9 @@
 .rma-shortcode { height: 100%; }
 /* Relevant Slider: the corners of tilted photos past its edge are no reason to scroll. */
 .rma-shortcode > .wp-swiper { overflow: clip; }
+/* With Height Auto it takes the height of the page builder's column, which changes as items open:
+   here its place is the frame. */
+.rma-media-item--shortcode > .rma-shortcode > .wp-swiper--fill { height: 100% !important; }
 
 /* Image inside the item is for small screens only. */
 .rma-inline-media { display: none; margin: 0 0 18px; }
@@ -323,6 +326,8 @@
 	.rma-inline-media--shortcode { display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; }
 	.rma-inline-media--shortcode:empty { display: none; }
 	.rma-inline-media--shortcode .rma-shortcode { height: auto; }
+	.rma-inline-media--shortcode > .rma-shortcode > .wp-swiper--fill { height: auto !important; aspect-ratio: var(--rma-aspect-m, var(--rma-aspect-t, var(--rma-aspect, 4 / 3))); }
+	.rma--frame-custom .rma-inline-media--shortcode > .rma-shortcode > .wp-swiper--fill { height: var(--rma-height-m, var(--rma-height-t, var(--rma-height, 400px))) !important; aspect-ratio: auto; }
 	.rma-item.has-icon .rma-body { padding-left: 0; }
 	.rma .rma-trigger { padding: 18px 0; }
 }
