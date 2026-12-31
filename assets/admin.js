@@ -332,10 +332,18 @@
 		$settings.find('[data-rma-show]').each(function () {
 			var rules = {};
 			try { rules = JSON.parse(this.getAttribute('data-rma-show')) || {}; } catch (e) {}
-			var shown = Object.keys(rules).every(function (key) {
-				return rules[key].indexOf(settingValue(key)) > -1;
+			// A list of rules: any of them.
+			var shown = (Array.isArray(rules) ? rules : [rules]).some(function (rule) {
+				return Object.keys(rule).every(function (key) {
+					return rule[key].indexOf(settingValue(key)) > -1;
+				});
 			});
 			this.hidden = !shown;
+		});
+		// A block with no field left is not there.
+		$settings.find('.rma-block').each(function () {
+			var $fields = $(this).find('.rma-field');
+			this.hidden = $fields.length > 0 && !$fields.filter(function () { return !this.hidden; }).length;
 		});
 	}
 	$settings.on('change', 'input, select', syncShown);
@@ -417,6 +425,10 @@
 	function fallback(key, $pick) {
 		var style = $('input[name="rma_settings[button_style]"]:checked').val() || 'flat';
 		var white = { hex: '#ffffff', alpha: 100 };
+		// Cover: white over the image.
+		if (('title_color' === key || 'text_color' === key) && 'cover' === $('input[name="rma_settings[layout]"]:checked').val()) {
+			return white;
+		}
 		switch (key) {
 			case 'item_border':
 				return effective('border_color');
@@ -732,6 +744,11 @@
 		});
 
 		var phone = 'mobile' === device;
+		var layout = setting('layout') || 'accordion';
+		if ('accordion' !== layout) {
+			// One item always shows.
+			openSet = [openSet.length ? openSet[openSet.length - 1] : 0];
+		}
 		// A device's value, else the next larger one's.
 		var own = function (key) {
 			var chain = phone ? ['_mobile', '_tablet', ''] : ('tablet' === device ? ['_tablet', ''] : ['']);
@@ -772,6 +789,25 @@
 		});
 
 		var tablet = 'tablet' === device;
+		if ('accordion' !== layout) {
+			var on = openSet[0];
+			var cells = items.map(function (it, i) {
+				var text = '<div class="rma-pv-body">' + (it.text ? bars(2, 'rma-pv-line--text') : '') + (it.button ? buttonSketch() : '') + '</div>';
+				var half = Math.ceil(items.length / 2);
+				return '<div class="rma-pv-item' + (i === on ? ' is-open' : '') + (i < half ? ' is-left' : '') + '" style="--r:' + (i % half + 1) + ';--c:' + (i < half ? 1 : 3) + '">'
+					+ '<button type="button" class="rma-pv-head" data-rma-pv-item="' + i + '" aria-pressed="' + (i === on ? 'true' : 'false') + '">'
+					+ (it.icon ? '<span class="rma-pv-icon"></span>' : '')
+					+ '<span class="rma-pv-line rma-pv-line--title" style="width:' + (46 + (i * 17) % 30) + '%"></span></button>'
+					+ ('cover' === layout ? '' : text) + '</div>' + ('cover' === layout && i === on ? '<div class="rma-pv-shown">' + text + '</div>' : '');
+			}).join('');
+			var own4 = aspect ? ratio : (phone ? '4 / 3' : ('split' === layout ? '5 / 6' : '21 / 9'));
+			$canvas.html('<div class="rma-pv rma-pv--' + layout + (phone ? ' is-phone' : '') + (tablet ? ' is-tablet' : '') + '" style="--pv-gap:' + len((tablet && setting('gap_tablet')) || setting('gap'), 'split' === layout ? '28px' : '12px', 0.5) + ';--pv-rows:' + Math.ceil(items.length / 2)
+				+ ';--pv-accent:' + css(effective('accent_color')) + ';--pv-title:' + css(effective('title_color')) + ';--pv-text:' + css(effective('text_color'))
+				+ ';--pv-border:' + css(effective('border_color')) + ';--pv-shade:' + css(effective('overlay_color')) + ';--pv-radius:' + ('cover' === layout ? len(own('image_radius'), '0px', 0.5) : radius) + '">'
+				+ '<div class="rma-pv-media">' + imageSketch(items[on].image, own4, radius, height) + '</div>'
+				+ '<div class="rma-pv-list">' + cells + '</div></div>');
+			return;
+		}
 		var pick = function (key) {
 			return (tablet && setting(key + '_tablet')) || setting(key);
 		};
@@ -843,6 +879,10 @@
 		if ($radio.length) {
 			return $radio.filter(':checked').val() || '';
 		}
+		var $range = $box.find('.rma-range__num');
+		if ($range.length) {
+			return $.trim($range.val() || '');
+		}
 		var $length = $box.find('[data-rma-length-value]');
 		var $v = $length.length ? $length : $box.find('select, input[type="text"]').first();
 		return $.trim($v.val() || '');
@@ -862,11 +902,16 @@
 				$field.find('.rma-devices__btn[data-device="' + device + '"]').toggleClass('has-value', own !== '');
 				var $radio = $box.find('input[type="radio"]');
 				var $length = $box.find('[data-rma-length]');
+				var $range = $box.find('[data-rma-range]');
 				var $select = $length.length ? $() : $box.find('select');
 				if ($radio.length) {
 					$box.find('.rma-segmented__btn').each(function () {
 						$(this).toggleClass('is-inherited', own === '' && $(this).find('input').val() === inherited);
 					});
+				} else if ($range.length) {
+					// The larger device's number: as the placeholder, and where the slider stands.
+					$range.toggleClass('is-inherited', own === '').find('.rma-range__num').attr('placeholder', inherited);
+					$range.find('.rma-range__slider').val(own || inherited);
 				} else if ($select.length) {
 					var $first = $select.find('option[value=""]');
 					$first.text((L.inherit || 'Inherit') + (inheritedText ? ': ' + inheritedText : ''));
@@ -892,6 +937,32 @@
 			}
 		});
 	}
+
+	/* What an empty Font size of the title, Aspect ratio and Gap mean in each layout (frontend.css, render.php). */
+	var LAYOUT_DEFAULTS = {
+		cover: { title_size: ['49', '39', '27'], image_aspect: ['', '', ''] },
+		split: { title_size: ['24', '20', '20'], image_aspect: ['5/6', '5/6', '4/3'], gap: ['56px', '28px', ''] },
+		tabs: { title_size: ['18', '16', '20'], image_aspect: ['21/9', '21/9', '4/3'], gap: ['24px', '24px', ''] }
+	};
+	function syncLayoutDefaults() {
+		var set = LAYOUT_DEFAULTS[setting('layout')];
+		['title_size', 'image_aspect', 'gap'].forEach(function (key) {
+			DEVICES.forEach(function (device, i) {
+				var $in = $('#rma-s-' + key + (i ? '_' + device : ''));
+				var $holder = $in.closest('[data-rma-length]');
+				var attr = $holder.length ? 'data-default' : 'data-rma-default';
+				$holder = $holder.length ? $holder : $in;
+				if (undefined === $holder.data('own')) {
+					$holder.data('own', $holder.attr(attr) || '');
+				}
+				var value = set && set[key] ? set[key][i] : $holder.data('own');
+				$holder.attr(attr, value);
+				$in.attr('placeholder', String(value).replace('px', ''));
+			});
+			syncResponsive($('#rma-s-' + key).closest('[data-rma-responsive]'));
+		});
+	}
+	$(document).on('change', 'input[name="rma_settings[layout]"]', syncLayoutDefaults);
 
 	var layoutDevice = 'desktop';
 	// Every field shows that device; one without it shows its smallest device.
@@ -920,12 +991,28 @@
 		$preview.find('[data-rma-device="' + device + '"]').trigger('click');
 		$(this).closest('[data-rma-responsive]').find('.rma-device-value:not([hidden])').find('input:not([type="hidden"]), select').first().trigger('focus');
 	});
+	// A range: the slider sets the number, the number moves the slider (before the devices are synced below).
+	$(document).on('input change', '.rma-range__slider', function () {
+		$(this).closest('[data-rma-range]').find('.rma-range__num').val(this.value);
+	});
+	$(document).on('input change', '.rma-range__num', function (e) {
+		var $range = $(this).closest('[data-rma-range]');
+		// Left with a number out of the range (it would stop the form from being saved): the nearest one.
+		if ('change' === e.type) {
+			var n = parseFloat(this.value);
+			this.value = isNaN(n) ? $range.attr('data-default') || '' : Math.min(+this.max, Math.max(+this.min, Math.round(n)));
+		}
+		if (this.value !== '') {
+			$range.find('.rma-range__slider').val(this.value);
+		}
+	});
 	$(document).on('input change', '[data-rma-responsive] input, [data-rma-responsive] select', function () {
 		syncResponsive($(this).closest('[data-rma-responsive]'));
 	});
 	$('[data-rma-responsive]').each(function () {
 		syncResponsive($(this));
 	});
+	syncLayoutDefaults();
 	// The preview's device buttons move the fields to that device.
 	$preview.on('click', '[data-rma-device]', function () {
 		var device = $(this).attr('data-rma-device');

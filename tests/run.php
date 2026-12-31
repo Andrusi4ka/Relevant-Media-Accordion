@@ -158,11 +158,31 @@ $items = rma_sanitize_items( array(
 ) );
 $html = rma_render_accordion( $items, rma_sanitize_settings( array() ) );
 rma_t( 'closed: title only by default', false === strpos( $html, 'rma-teaser' ) && false === strpos( $html, 'rma-fold' ) && false === strpos( $html, '--rma-lines' ) );
-$html = rma_render_accordion( $items, rma_sanitize_settings( array( 'closed_show' => 'text', 'closed_lines' => '3', 'closed_lines_mobile' => '4', 'closed_lines_tablet' => '99' ) ) );
+$html = rma_render_accordion( $items, rma_sanitize_settings( array( 'closed_show' => 'text', 'closed_lines' => '3', 'closed_lines_mobile' => '4', 'closed_lines_tablet' => '' ) ) );
 rma_t( 'closed: the text, plain, once', 1 === substr_count( $html, 'rma-teaser' ) && false !== strpos( $html, '<p>First &amp; link a b</p>' ) );
 rma_t( 'closed: lines per device', false !== strpos( $html, '--rma-lines:3;' ) && false !== strpos( $html, '--rma-lines-m:4;' ) && false === strpos( $html, '--rma-lines-t' ) );
 rma_t( 'closed: tags stay closed', substr_count( $html, '<div' ) === substr_count( $html, '</div>' ) );
 rma_t( 'closed: a line is not lost between words', 'a b c' === rma_closed_text( "a<br>b&nbsp;\n c" ) );
+
+$s = rma_sanitize_settings( array( 'list_width' => '37', 'list_width_tablet' => '95', 'closed_lines' => 'x', 'closed_lines_mobile' => '0' ) );
+rma_t( 'ranges: any number in it, the nearest outside, the default for none', '37' === $s['list_width'] && '80' === $s['list_width_tablet'] && '2' === $s['closed_lines'] && '1' === $s['closed_lines_mobile'] && '' === $s['closed_lines_tablet'] );
+
+/* ---------- Layouts: cover, split, tabs ---------- */
+
+$items = rma_sanitize_items( array(
+	array( 'title' => 'One', 'text' => 'First', 'btn_url' => '/x' ),
+	array( 'title' => 'Two', 'text' => 'Second', 'media_type' => 'shortcode', 'shortcode' => '[rma_test_box n="3"]' ),
+	array( 'title' => 'Three' ),
+) );
+rma_t( 'layout: an unknown one is the accordion', 'accordion' === rma_sanitize_settings( array( 'layout' => 'x' ) )['layout'] );
+foreach ( array( 'cover', 'split', 'tabs' ) as $l ) {
+	$html = rma_render_accordion( $items, rma_sanitize_settings( array( 'layout' => $l, 'open_first' => '', 'closed_show' => 'text', 'sticky' => 'yes' ) ) );
+	rma_t( "layout $l: its own markup, the first item shown", false !== strpos( $html, 'data-rma-layout="' . $l . '"' ) && 1 === substr_count( $html, 'rma-item is-open' ) && 3 === substr_count( $html, 'rma-trigger' ) && false === strpos( $html, 'rma-panel' ) && false === strpos( $html, 'rma-teaser' ) && false === strpos( $html, 'rma--sticky' ) );
+	rma_t( "layout $l: texts, button and shortcode once", 1 === substr_count( $html, 'First' ) && 1 === substr_count( $html, 'Second' ) && 1 === substr_count( $html, 'href="/x"' ) && 1 === substr_count( $html, 'data-n="3"' ) );
+	rma_t( "layout $l: tags closed", substr_count( $html, '<div' ) === substr_count( $html, '</div>' ) && substr_count( $html, '<button' ) === substr_count( $html, '</button>' ) );
+}
+$html = rma_render_accordion( $items, rma_sanitize_settings( array( 'layout' => 'split' ) ) );
+rma_t( 'layout split: two left, one right', 2 === substr_count( $html, '--c:1' ) && 1 === substr_count( $html, '--r:1;--c:3' ) && false !== strpos( $html, '--rma-rows:2' ) );
 
 /* ---------- Saved accordions ---------- */
 

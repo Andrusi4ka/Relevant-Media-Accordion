@@ -210,13 +210,14 @@ function rma_settings_pages() {
 			'icon'   => 'dashicons-controls-play',
 			'blocks' => array(
 				__( 'Opening', 'relevant-media-accordion' ) => array(
-					array( 'open_first', 'switch', __( 'Open the first item', 'relevant-media-accordion' ) ),
-					array( 'multiple', 'switch', __( 'Allow several open items', 'relevant-media-accordion' ), __( 'The image follows the item opened last.', 'relevant-media-accordion' ) ),
-					array( 'collapsible', 'switch', __( 'Allow closing the open item', 'relevant-media-accordion' ), __( 'Off: one item always stays open.', 'relevant-media-accordion' ) ),
+					array( 'open_first', 'switch', __( 'Open the first item', 'relevant-media-accordion' ), '', null, array( 'layout' => array( 'accordion' ) ) ),
+					array( 'multiple', 'switch', __( 'Allow several open items', 'relevant-media-accordion' ), __( 'The image follows the item opened last.', 'relevant-media-accordion' ), null, array( 'layout' => array( 'accordion' ) ) ),
+					array( 'collapsible', 'switch', __( 'Allow closing the open item', 'relevant-media-accordion' ), __( 'Off: one item always stays open.', 'relevant-media-accordion' ), null, array( 'layout' => array( 'accordion' ) ) ),
+					array( 'switch_on', 'select', __( 'Show an item on', 'relevant-media-accordion' ), __( 'On touch screens always a tap.', 'relevant-media-accordion' ), array( 'hover' => __( 'Hover', 'relevant-media-accordion' ), 'click' => __( 'Click', 'relevant-media-accordion' ) ), array( 'layout' => array( 'cover', 'split', 'tabs' ) ) ),
 				),
 				__( 'Closed items', 'relevant-media-accordion' ) => array(
-					array( 'closed_show', 'segmented', __( 'Closed items show', 'relevant-media-accordion' ), '', array( 'title' => __( 'Title only', 'relevant-media-accordion' ), 'text' => __( 'Title + text', 'relevant-media-accordion' ) ) ),
-					array( 'closed_lines', 'segmented', __( 'Lines of text', 'relevant-media-accordion' ), __( 'The start of the item\'s Text. Opening the item shows all of it, and the button.', 'relevant-media-accordion' ), array( '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6' ), array( 'closed_show' => array( 'text' ) ) ),
+					array( 'closed_show', 'select', __( 'Closed items show', 'relevant-media-accordion' ), '', array( 'title' => __( 'Title only', 'relevant-media-accordion' ), 'text' => __( 'Title + text', 'relevant-media-accordion' ) ), array( 'layout' => array( 'accordion' ) ) ),
+					array( 'closed_lines', 'range', __( 'Lines of text', 'relevant-media-accordion' ), __( 'The start of the item\'s Text. Opening the item shows all of it, and the button.', 'relevant-media-accordion' ), '', array( 'layout' => array( 'accordion' ), 'closed_show' => array( 'text' ) ) ),
 				),
 			),
 		),
@@ -224,13 +225,22 @@ function rma_settings_pages() {
 			'label'  => __( 'Layout', 'relevant-media-accordion' ),
 			'icon'   => 'dashicons-columns',
 			'blocks' => array(
+				__( 'Layout', 'relevant-media-accordion' ) => array(
+					array( 'layout', 'tiles', __( 'Layout', 'relevant-media-accordion' ), '', array(
+						'accordion' => __( 'Accordion', 'relevant-media-accordion' ),
+						'cover'     => __( 'Cover', 'relevant-media-accordion' ),
+						'split'     => __( 'Split', 'relevant-media-accordion' ),
+						'tabs'      => __( 'Tabs', 'relevant-media-accordion' ),
+					) ),
+					array( 'overlay_color', 'color', __( 'Shade over the image', 'relevant-media-accordion' ), __( 'Keeps the titles and the text readable.', 'relevant-media-accordion' ), null, array( 'layout' => array( 'cover' ) ) ),
+				),
 				__( 'Columns', 'relevant-media-accordion' ) => array(
-					array( 'image_position', 'segmented', __( 'Image', 'relevant-media-accordion' ), '', array( 'left' => __( 'Left', 'relevant-media-accordion' ), 'right' => __( 'Right', 'relevant-media-accordion' ) ) ),
-					array( 'list_width', 'segmented', __( 'List width', 'relevant-media-accordion' ), '', array( '40' => '40%', '45' => '45%', '50' => '50%', '55' => '55%', '60' => '60%' ) ),
-					array( 'gap', 'text', __( 'Gap between columns', 'relevant-media-accordion' ), '', '56px' ),
+					array( 'image_position', 'select', __( 'Image', 'relevant-media-accordion' ), '', array( 'left' => __( 'Left', 'relevant-media-accordion' ), 'right' => __( 'Right', 'relevant-media-accordion' ) ), array( 'layout' => array( 'accordion' ) ) ),
+					array( 'list_width', 'range', __( 'List width', 'relevant-media-accordion' ), '', '%', array( 'layout' => array( 'accordion' ) ) ),
+					array( 'gap', 'text', __( 'Gap between columns', 'relevant-media-accordion' ), '', '56px', array( 'layout' => array( 'accordion', 'split', 'tabs' ) ) ),
 				),
 				__( 'Phones', 'relevant-media-accordion' ) => array(
-					array( 'mobile_image', 'select', __( 'Images on phones', 'relevant-media-accordion' ), '', array( 'inside' => __( 'Inside the open item', 'relevant-media-accordion' ), 'hide' => __( 'Hidden', 'relevant-media-accordion' ) ) ),
+					array( 'mobile_image', 'select', __( 'Images on phones', 'relevant-media-accordion' ), '', array( 'inside' => __( 'Inside the open item', 'relevant-media-accordion' ), 'hide' => __( 'Hidden', 'relevant-media-accordion' ) ), array( 'layout' => array( 'accordion' ) ) ),
 				),
 			),
 		),
@@ -244,26 +254,26 @@ function rma_settings_pages() {
 					'icon'   => 'dashicons-list-view',
 					'blocks' => array(
 						__( 'Look', 'relevant-media-accordion' ) => array(
-							array( 'item_style', 'select', __( 'Item style', 'relevant-media-accordion' ), '', array(
+							array( 'item_style', 'tiles', __( 'Item style', 'relevant-media-accordion' ), '', array(
 								'lines'    => __( 'Lines', 'relevant-media-accordion' ),
 								'cards'    => __( 'Cards', 'relevant-media-accordion' ),
 								'bordered' => __( 'Bordered', 'relevant-media-accordion' ),
 								'minimal'  => __( 'Minimal', 'relevant-media-accordion' ),
-								'none'     => __( 'None (a plain list)', 'relevant-media-accordion' ),
-							) ),
-							array( 'show_sign', 'switch', __( 'Show plus and minus', 'relevant-media-accordion' ) ),
+								'none'     => __( 'None', 'relevant-media-accordion' ),
+							), array( 'layout' => array( 'accordion' ) ) ),
+							array( 'show_sign', 'switch', __( 'Show plus and minus', 'relevant-media-accordion' ), '', null, array( 'layout' => array( 'accordion' ) ) ),
 							array( '__pair', array(
 								array( 'accent_color', 'color', __( 'Accent', 'relevant-media-accordion' ), __( 'Icons, the open item\'s line or frame, plus and minus.', 'relevant-media-accordion' ) ),
-								array( 'border_color', 'color', __( 'Dividers', 'relevant-media-accordion' ), '', null, array( 'item_style' => array( 'lines' ) ) ),
-								array( 'item_border', 'color', __( 'Border', 'relevant-media-accordion' ), '', null, array( 'item_style' => array( 'bordered' ) ) ),
+								array( 'border_color', 'color', __( 'Dividers', 'relevant-media-accordion' ), '', null, array( array( 'layout' => array( 'accordion' ), 'item_style' => array( 'lines' ) ), array( 'layout' => array( 'split', 'tabs' ) ) ) ),
+								array( 'item_border', 'color', __( 'Border', 'relevant-media-accordion' ), '', null, array( 'layout' => array( 'accordion' ), 'item_style' => array( 'bordered' ) ) ),
 							) ),
 							array( '__pair', array(
-								array( 'item_bg', 'color', __( 'Background', 'relevant-media-accordion' ), '', null, array( 'item_style' => array( 'cards' ) ) ),
-								array( 'item_bg_open', 'color', __( 'Background of the open item', 'relevant-media-accordion' ), '', null, array( 'item_style' => array( 'cards' ) ) ),
+								array( 'item_bg', 'color', __( 'Background', 'relevant-media-accordion' ), '', null, array( 'layout' => array( 'accordion' ), 'item_style' => array( 'cards' ) ) ),
+								array( 'item_bg_open', 'color', __( 'Background of the open item', 'relevant-media-accordion' ), '', null, array( 'layout' => array( 'accordion' ), 'item_style' => array( 'cards' ) ) ),
 							) ),
 							array( '__pair', array(
-								array( 'item_radius', 'text', __( 'Corner radius', 'relevant-media-accordion' ), '', '8px', array( 'item_style' => array( 'cards', 'bordered' ) ) ),
-								array( 'item_gap', 'text', __( 'Space between items', 'relevant-media-accordion' ), '', '10px', array( 'item_style' => array( 'cards', 'bordered' ) ) ),
+								array( 'item_radius', 'text', __( 'Corner radius', 'relevant-media-accordion' ), '', '8px', array( 'layout' => array( 'accordion' ), 'item_style' => array( 'cards', 'bordered' ) ) ),
+								array( 'item_gap', 'text', __( 'Space between items', 'relevant-media-accordion' ), '', '10px', array( 'layout' => array( 'accordion' ), 'item_style' => array( 'cards', 'bordered' ) ) ),
 							) ),
 						),
 					),
@@ -273,7 +283,7 @@ function rma_settings_pages() {
 					'icon'   => 'dashicons-heading',
 					'blocks' => array(
 						__( 'Typography', 'relevant-media-accordion' ) => array(
-							array( 'title_tag', 'segmented', __( 'Tag', 'relevant-media-accordion' ), '', array( 'h2' => 'H2', 'h3' => 'H3', 'h4' => 'H4', 'h5' => 'H5', 'div' => 'DIV' ) ),
+							array( 'title_tag', 'select', __( 'Tag', 'relevant-media-accordion' ), '', array( 'h2' => 'H2', 'h3' => 'H3', 'h4' => 'H4', 'h5' => 'H5', 'div' => 'DIV' ) ),
 							array( '__pair', array(
 								// Empty: the accordion's own size (frontend.css), about these on each device.
 								array( 'title_size', 'text', __( 'Font size', 'relevant-media-accordion' ), '', array( 'desktop' => '22', 'tablet' => '20', 'mobile' => '18' ) ),
@@ -324,7 +334,7 @@ function rma_settings_pages() {
 							array( 'image_radius', 'text', __( 'Corner radius', 'relevant-media-accordion' ), '', __( 'theme', 'relevant-media-accordion' ) ),
 						),
 						__( 'Scrolling', 'relevant-media-accordion' ) => array(
-							array( 'sticky', 'switch', __( 'Sticky image', 'relevant-media-accordion' ), __( 'Stays in view while a long list scrolls.', 'relevant-media-accordion' ) ),
+							array( 'sticky', 'switch', __( 'Sticky image', 'relevant-media-accordion' ), __( 'Stays in view while a long list scrolls.', 'relevant-media-accordion' ), null, array( 'layout' => array( 'accordion' ) ) ),
 						),
 					),
 				),
@@ -556,9 +566,24 @@ function rma_length_keys() {
 }
 
 /**
+ * A whole number in its range (rma_setting_ranges()): a slider beside the number, as Relevant Slider's.
+ * The slider has no name: the number is the value saved, admin.js keeps the two in step.
+ * On tablet and mobile an empty number takes the larger device's.
+ */
+function rma_range_field( $name, $id, $value, $key, $unit, $desktop ) {
+	$ranges   = rma_setting_ranges();
+	$defaults = rma_settings_defaults();
+	$limits   = ' min="' . (int) $ranges[ $key ][0] . '" max="' . (int) $ranges[ $key ][1] . '" step="1" aria-labelledby="rma-s-' . esc_attr( $key ) . '-label"';
+	echo '<span class="rma-range" data-rma-range data-default="' . esc_attr( $desktop ? $defaults[ $key ] : '' ) . '">'
+		. '<input type="range" class="rma-range__slider" value="' . esc_attr( '' !== $value ? $value : $defaults[ $key ] ) . '"' . $limits . '>' // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above
+		. '<span class="rma-range__box' . ( '' !== $unit ? ' has-unit' : '' ) . '"><input type="number" class="rma-range__num" name="' . esc_attr( $name ) . '" id="' . esc_attr( $id ) . '" value="' . esc_attr( $value ) . '" inputmode="numeric"' . $limits . '>' // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above
+		. ( '' !== $unit ? '<span class="rma-range__unit" aria-hidden="true">' . esc_html( $unit ) . '</span>' : '' ) . '</span></span>';
+}
+
+/**
  * A setting with a value per device: the device buttons by its label, one value shown at a time.
  * A smaller device's empty value takes the larger one's (Inherit; admin.js shows what it takes).
- * Types: segmented, select, text, or a length (rma_length_keys()).
+ * Types: segmented, select, range (its unit as the extra), text, or a length (rma_length_keys()).
  */
 function rma_responsive_field( $field, $s ) {
 	list( $key, $type, $label ) = $field;
@@ -591,6 +616,8 @@ function rma_responsive_field( $field, $s ) {
 				echo '<option value="' . esc_attr( $value ) . '"' . selected( (string) $value, $s[ $k ], false ) . '>' . esc_html( $text ) . '</option>';
 			}
 			echo '</select>';
+		} elseif ( 'range' === $type ) {
+			rma_range_field( $name, $id, $s[ $k ], $key, (string) $extra, $desktop );
 		} elseif ( $length ) {
 			// Gap on tablet: 32px when the desktop has none (frontend.css).
 			if ( is_array( $extra ) ) {
@@ -622,21 +649,21 @@ function rma_setting_field( $field, $s ) {
 	$id    = 'rma-s-' . $key;
 
 	// A field with a value per device (key_tablet in the settings): Desktop and Tablet, as Relevant Slider's.
-	if ( count( rma_setting_devices( $key ) ) > 1 && in_array( $type, array( 'segmented', 'select', 'text' ), true ) ) {
+	if ( count( rma_setting_devices( $key ) ) > 1 && in_array( $type, array( 'segmented', 'select', 'text', 'range' ), true ) ) {
 		rma_responsive_field( $field, $s );
 		return;
 	}
 
-	// Shown only while other settings have these values (admin.js): array( key => array( values ) ).
+	// Shown only while other settings have these values (admin.js): array( key => array( values ) ), or a list of such arrays (any of them).
 	echo '<div class="rma-field rma-field--' . esc_attr( $type ) . '"' . ( $show ? ' data-rma-show="' . esc_attr( wp_json_encode( $show ) ) . '"' : '' ) . '>';
 	switch ( $type ) {
 		case 'tiles':
 			// Pictures of the choices (assets/images/{key with -}/{choice}.svg), as Relevant Slider's tiles.
-			echo '<span class="rma-label">' . esc_html( $label ) . '</span><div class="rma-tiles" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
+			echo '<span class="rma-label">' . esc_html( $label ) . '</span><div class="rma-tiles rma-tiles--' . esc_attr( str_replace( '_', '-', $key ) ) . '" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
 			foreach ( $extra as $value => $text ) {
 				$svg = rma_svg_file( str_replace( '_', '-', $key ) . '/' . $value . '.svg', 'rma-tile__svg' );
 				echo '<label class="rma-tile" title="' . esc_attr( $text ) . '"><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . checked( (string) $value, $s[ $key ], false ) . '>'
-					. '<span class="rma-tile__box">' . $svg . '<span class="screen-reader-text">' . esc_html( $text ) . '</span></span></label>'; // phpcs:ignore WordPress.Security.EscapeOutput -- plugin's own SVG
+					. '<span class="rma-tile__box">' . $svg . '<span class="' . ( in_array( $key, array( 'item_style', 'layout' ), true ) ? 'rma-tile__name' : 'screen-reader-text' ) . '">' . esc_html( $text ) . '</span></span></label>'; // phpcs:ignore WordPress.Security.EscapeOutput -- plugin's own SVG
 			}
 			echo '</div>';
 			break;

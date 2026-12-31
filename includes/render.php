@@ -67,6 +67,30 @@ function rma_closed_text( $text ) {
 	return wp_html_excerpt( $text, 1500 );
 }
 
+/**
+ * An item of the layouts Cover, Split and Tabs: its title is a button that shows the item's image.
+ * Cover shows one item's text at a time (the panel); in the others every text is in view.
+ */
+function rma_layout_item( $layout, $item, $body, $icon, $title_tag, $i, $count, $t_id, $p_id ) {
+	$cover = 'cover' === $layout;
+	$place = '';
+	if ( 'split' === $layout ) {
+		$half  = (int) ceil( $count / 2 );
+		$place = ' style="--r:' . ( $i % $half + 1 ) . ';--c:' . ( $i < $half ? 1 : 3 ) . '"';
+	}
+	$html = '<div class="rma-item' . ( 0 === $i ? ' is-open' : '' ) . ( '' !== $icon ? ' has-icon' : '' ) . ( $place && $i < $half ? ' is-left' : '' ) . '" data-index="' . $i . '"' . $place . '>'
+		. '<' . $title_tag . ' class="rma-heading">'
+		. '<button type="button" class="rma-trigger" id="' . esc_attr( $t_id ) . '" '
+		. ( $cover && '' !== $body ? 'aria-expanded="' . ( 0 === $i ? 'true' : 'false' ) . '" aria-controls="' . esc_attr( $p_id ) . '"' : 'aria-pressed="' . ( 0 === $i ? 'true' : 'false' ) . '"' ) . '>'
+		. ( '' !== $icon ? '<span class="rma-icon">' . $icon . '</span>' : '' )
+		. '<span class="rma-title">' . esc_html( $item['title'] ) . '</span>'
+		. '</button></' . $title_tag . '>';
+	if ( '' !== $body ) {
+		$html .= '<div class="rma-body"' . ( $cover ? ' id="' . esc_attr( $p_id ) . '" role="region" aria-labelledby="' . esc_attr( $t_id ) . '"' : '' ) . '>' . $body . '</div>';
+	}
+	return $html . '</div>';
+}
+
 function rma_render_accordion( $items, $settings, $extra = array() ) {
 	global $rma_in_shortcode;
 	if ( ! $items || $rma_in_shortcode ) {
@@ -81,7 +105,9 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 	static $instance = 0;
 	$instance++;
 	$uid        = 'rma-' . $instance;
-	$open_first = 'yes' === $s['open_first'];
+	// The layouts beside the accordion: one item always shows, its text is not folded.
+	$layout     = 'accordion' !== $s['layout'] ? $s['layout'] : '';
+	$open_first = $layout || 'yes' === $s['open_first'];
 	$title_tag  = $s['title_tag'];
 	$image_size = $s['image_size'];
 	// How wide the image is on the screen, so the browser takes the smallest sharp file of its srcset:
@@ -89,6 +115,10 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 	$side        = 100 - (int) $s['list_width'];
 	$side_tablet = 100 - (int) ( '' !== $s['list_width_tablet'] ? $s['list_width_tablet'] : $s['list_width'] );
 	$sizes       = '(max-width: 768px) 100vw, (max-width: 1024px) ' . $side_tablet . 'vw, ' . $side . 'vw';
+
+	if ( $layout ) {
+		$sizes = 'split' === $layout ? '(max-width: 768px) 100vw, 40vw' : '100vw';
+	}
 
 	$classes = array(
 		'rma',
@@ -100,7 +130,15 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 		'yes' === $s['show_sign'] ? '' : 'rma--no-sign',
 		'rma--mobile-' . $s['mobile_image'],
 	);
-	if ( 'yes' === $s['sticky'] ) {
+	if ( $layout ) {
+		// Not the accordion's sides, item style, signs and phone images.
+		$classes = array(
+			'rma',
+			'rma--layout-' . $layout,
+			'contain' === $s['image_fit'] ? 'rma--fit-contain' : '',
+			'custom' === $s['image_frame'] ? 'rma--frame-custom' : '',
+		);
+	} elseif ( 'yes' === $s['sticky'] ) {
 		$classes[] = 'rma--sticky';
 	}
 	if ( '' !== $s['el_class'] ) {
@@ -170,7 +208,32 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 			$vars[ $var ] = $s[ $key ];
 		}
 	}
-	$closed_text = 'text' === $s['closed_show'];
+	if ( $layout ) {
+		unset( $vars['--rma-list'], $vars['--rma-list-t'] );
+		$count = count( $items );
+		if ( 'cover' === $layout ) {
+			$vars['--rma-n']     = $count;
+			$vars['--rma-after'] = $count + 2; // the row under the titles: phones have the text there
+			if ( '' !== $s['overlay_color'] ) {
+				$vars['--rma-shade'] = $s['overlay_color'];
+			}
+			// An aspect ratio of its own instead of the least height.
+			if ( isset( $vars['--rma-aspect'] ) && 'custom' !== $s['image_frame'] ) {
+				$vars['--rma-cover-height'] = 'auto';
+			}
+		} else {
+			if ( 'split' === $layout ) {
+				$vars['--rma-rows'] = (int) ceil( $count / 2 );
+			}
+			if ( ! isset( $vars['--rma-aspect'] ) ) {
+				$vars['--rma-aspect'] = 'split' === $layout ? '5 / 6' : '21 / 9';
+				if ( ! isset( $vars['--rma-aspect-m'] ) && ! isset( $vars['--rma-aspect-t'] ) ) {
+					$vars['--rma-aspect-m'] = '4 / 3';
+				}
+			}
+		}
+	}
+	$closed_text = ! $layout && 'text' === $s['closed_show'];
 	if ( $closed_text ) {
 		foreach ( array( 'closed_lines' => '--rma-lines', 'closed_lines_tablet' => '--rma-lines-t', 'closed_lines_mobile' => '--rma-lines-m' ) as $key => $var ) {
 			if ( '' !== $s[ $key ] ) {
@@ -243,6 +306,9 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 				. '>' . rma_button_label( $label, $btn_icon, $s['button_icon_side'] ) . '</a></p>';
 		}
 		$shortcode    = rma_item_shortcode( $item );
+		if ( $layout ) {
+			$list .= rma_layout_item( $layout, $item, $body, $icon, $title_tag, $i, count( $items ), $t_id, $p_id );
+		}
 		$inline_image = '';
 		if ( 'shortcode' === $item['media_type'] ) {
 			// Printed once, beside the list; on phones frontend.js moves it here.
@@ -256,7 +322,7 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 		// Closed, the first lines of the text show under the title; opening swaps them for the whole of it.
 		$teaser = $closed_text ? rma_closed_text( $item['text'] ) : '';
 
-		$list .= '<div class="rma-item' . ( $is_open ? ' is-open' : '' ) . ( '' !== $icon ? ' has-icon' : '' ) . '" data-index="' . $i . '">'
+		$list .= $layout ? '' : ( '<div class="rma-item' . ( $is_open ? ' is-open' : '' ) . ( '' !== $icon ? ' has-icon' : '' ) . '" data-index="' . $i . '">'
 			. '<' . $title_tag . ' class="rma-heading">'
 			. '<button type="button" class="rma-trigger" id="' . esc_attr( $t_id ) . '" aria-expanded="' . ( $is_open ? 'true' : 'false' ) . '" aria-controls="' . esc_attr( $p_id ) . '">'
 			. ( '' !== $icon ? '<span class="rma-icon">' . $icon . '</span>' : '' )
@@ -267,7 +333,7 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 			. '<div class="rma-panel" id="' . esc_attr( $p_id ) . '" role="region" aria-labelledby="' . esc_attr( $t_id ) . '">'
 			. '<div class="rma-panel-inner"><div class="rma-body">' . $inline_image . $body . '</div></div></div>'
 			. ( '' !== $teaser ? '</div>' : '' )
-			. '</div>';
+			. '</div>' );
 
 		// The side image (or shortcode) of this item; the first one shows while nothing is open.
 		if ( '' !== $shortcode ) {
@@ -284,6 +350,7 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 	return '<div class="' . esc_attr( implode( ' ', array_filter( $classes ) ) ) . '"'
 		. ( '' !== $extra['el_id'] ? ' id="' . esc_attr( $extra['el_id'] ) . '"' : '' )
 		. ' style="' . esc_attr( $style ) . '"'
+		. ( $layout ? ' data-rma-layout="' . esc_attr( $layout ) . '" data-switch="' . esc_attr( $s['switch_on'] ) . '"' : '' )
 		. ' data-rma data-multiple="' . ( 'yes' === $s['multiple'] ? '1' : '0' ) . '" data-collapsible="' . ( 'yes' === $s['collapsible'] ? '1' : '0' ) . '">'
 		. '<div class="rma-list">' . $list . '</div>'
 		. '<div class="rma-media"' . ( $has_shortcode ? '' : ' aria-hidden="true"' ) . '><div class="rma-media-frame">' . $media . '</div></div>'

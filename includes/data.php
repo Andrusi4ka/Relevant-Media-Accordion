@@ -25,6 +25,10 @@ function rma_item_defaults() {
 
 function rma_settings_defaults() {
 	return array(
+		// accordion | cover (the image behind the titles) | split (the image between the items) | tabs (the items in a row under it).
+		'layout'         => 'accordion',
+		'switch_on'      => 'hover', // hover | click: what shows an item in the layouts other than accordion
+		'overlay_color'  => '',      // cover: the shade over the image
 		'image_position' => 'right',
 		'open_first'     => 'yes',
 		'multiple'       => '',
@@ -195,9 +199,19 @@ function rma_svg_file( $file, $class ) {
 	return $cache[ $key ];
 }
 
+/** Settings that are a whole number in a range: array( smallest, largest ). Tablet and mobile take their desktop's range. */
+function rma_setting_ranges() {
+	return array(
+		'list_width'   => array( 20, 80 ),
+		'closed_lines' => array( 1, 6 ),
+	);
+}
+
 /** Allowed values of the choice settings; the first one is the fallback. */
 function rma_setting_choices() {
 	return array(
+		'layout'         => array( 'accordion', 'cover', 'split', 'tabs' ),
+		'switch_on'      => array( 'hover', 'click' ),
 		'image_position' => array( 'right', 'left' ),
 		'title_tag'      => array( 'h3', 'h2', 'h4', 'h5', 'div' ),
 		'button_style'   => array( 'flat', 'bordered', 'link' ),
@@ -207,12 +221,7 @@ function rma_setting_choices() {
 		'button_icon'    => array_keys( rma_button_icons() ),
 		'button_icon_side' => array( 'right', 'left' ),
 		'closed_show'         => array( 'title', 'text' ),
-		'closed_lines'        => array( '1', '2', '3', '4', '5', '6' ),
-		'closed_lines_tablet' => array( '', '1', '2', '3', '4', '5', '6' ),
-		'closed_lines_mobile' => array( '', '1', '2', '3', '4', '5', '6' ),
-		'list_width'     => array( '50', '40', '45', '55', '60' ),
 		'image_position_tablet' => array( '', 'right', 'left' ),
-		'list_width_tablet'     => array( '', '40', '45', '50', '55', '60' ),
 		'image_fit'      => array( 'cover', 'contain' ),
 		'image_frame'    => array( 'aspect', 'custom' ),
 		'item_style'     => array( 'lines', 'cards', 'bordered', 'minimal', 'none' ),
@@ -249,6 +258,12 @@ function rma_sanitize_settings( $input ) {
 		$choices = rma_setting_choices();
 		if ( isset( $choices[ $key ] ) ) {
 			$out[ $key ] = in_array( $value, $choices[ $key ], true ) ? $value : $default;
+			continue;
+		}
+		$ranges = rma_setting_ranges();
+		$base   = preg_replace( '/_(?:tablet|mobile)$/', '', $key );
+		if ( isset( $ranges[ $base ] ) ) {
+			$out[ $key ] = is_numeric( $value ) ? (string) min( $ranges[ $base ][1], max( $ranges[ $base ][0], (int) round( (float) $value ) ) ) : $default;
 			continue;
 		}
 		if ( in_array( $key, array( 'image_aspect', 'image_aspect_tablet', 'image_aspect_mobile' ), true ) ) {

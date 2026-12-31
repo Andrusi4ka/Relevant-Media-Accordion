@@ -38,8 +38,11 @@ Each device field (Desktop, Tablet, Mobile) has its own key: `{key}_tablet`, `{k
 | Behaviour | `open_first`, `multiple`, `collapsible` | `yes` or empty |
 | Behaviour | `closed_show` | `title` (default) or `text`: closed items also show the first lines of their text |
 | Behaviour | `closed_lines` (+ tablet, mobile) | 1 to 6; default 2 |
+| Layout | `layout` | `accordion` (default); `cover`: the image behind large titles, the shown item's text on the right; `split`: the image between two columns of items; `tabs`: the items in a row under a wide image. These three always show one item, and have no accordion settings (opening, closed items, image side, list width, item style, sticky) |
+| Layout | `overlay_color` | `cover`: the shade over the image |
+| Behaviour | `switch_on` | `cover`, `split`, `tabs`: an item shows on `hover` (default) or `click` |
 | Layout | `image_position` (+ tablet) | `right` or `left` |
-| Layout | `list_width` (+ tablet) | 40 to 60 (%) |
+| Layout | `list_width` (+ tablet) | 20 to 80 (%) |
 | Layout | `gap` (+ tablet) | a length in px, %, rem, em, vw or vh; empty: 56px |
 | Layout | `mobile_image` | `inside` (in the open item) or `hide` |
 | Style, Items | `item_style` | `lines`, `cards`, `bordered`, `minimal`, `none` |

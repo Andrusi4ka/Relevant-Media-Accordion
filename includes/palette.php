@@ -114,6 +114,7 @@ function rma_theme_defaults() {
 		'title_color'  => $title ? $title : '#16222b',
 		'text_color'   => $text ? $text : '#55616b',
 		'border_color' => 'rgba(0,0,0,0.12)',
+		'overlay_color' => '#0b1a26',
 	);
 }
 

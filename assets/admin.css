@@ -804,3 +804,52 @@
 .rma-tabs__tab:focus-visible { outline: 2px solid var(--rma-accent); outline-offset: 1px; }
 .rma-tab-panel[hidden] { display: none; }
 .rma-tab-panel > .rma-block:first-child { margin-top: 0; }
+
+/* A range: the slider beside its number, as Relevant Slider's. */
+.rma-range { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; }
+.rma-range__slider { flex: 1 1 auto; min-width: 0; margin: 0; accent-color: var(--rma-accent, #2271b1); cursor: pointer; }
+.rma-range.is-inherited .rma-range__slider { opacity: .5; }
+.rma-range__box { position: relative; flex: 0 0 90px; }
+#rma-settings .rma-range .rma-range__num { width: 100%; margin: 0; padding: 0 6px 0 12px; border: 1px solid #8c8f94; font-size: 14px; }
+#rma-settings .rma-range .rma-range__num:focus { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; outline: none; }
+#rma-settings .rma-range .has-unit .rma-range__num { padding-right: 30px; -moz-appearance: textfield; appearance: textfield; }
+.rma-range .has-unit .rma-range__num::-webkit-inner-spin-button,
+.rma-range .has-unit .rma-range__num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.rma-range__unit { position: absolute; top: 50%; right: 12px; color: #646970; font-size: 14px; transform: translateY(-50%); pointer-events: none; }
+
+/* Item style and Layout: their pictures with their names. */
+.rma-tiles:is(.rma-tiles--item-style, .rma-tiles--layout) { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+.rma-tiles:is(.rma-tiles--item-style, .rma-tiles--layout) .rma-tile__box { gap: 6px; padding: 10px 8px 8px; }
+.rma-tiles:is(.rma-tiles--item-style, .rma-tiles--layout) .rma-tile__svg { max-width: 96px; }
+.rma-tile__name { color: #1d2327; font-size: 12px; line-height: 1.3; text-align: center; }
+.rma-tile input:checked + .rma-tile__box .rma-tile__name { color: var(--rma-accent); font-weight: 600; }
+.rma-block[hidden] { display: none; }
+
+/* The sketch of the layouts Cover, Split and Tabs. */
+.rma-pv--split { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 3fr); gap: 0 var(--pv-gap); align-items: stretch; }
+.rma-pv--split .rma-pv-list { display: contents; }
+.rma-pv--split .rma-pv-item { grid-row: var(--r); grid-column: var(--c); }
+.rma-pv--split .rma-pv-media { grid-row: 1 / span var(--pv-rows); grid-column: 2; }
+.rma-pv--split:not(.is-phone) .rma-pv-item.is-left .rma-pv-head { flex-direction: row-reverse; }
+.rma-pv--split:not(.is-phone) .rma-pv-item.is-left .rma-pv-line--text { margin-left: auto; }
+.rma-pv--split:not(.is-phone) .rma-pv-item.is-left .rma-pv-body { text-align: right; }
+.rma-pv--tabs { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.rma-pv--tabs .rma-pv-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(80px, 1fr); gap: var(--pv-gap); overflow: hidden; border: 0; }
+.rma-pv:is(.rma-pv--split, .rma-pv--tabs) .rma-pv-item.is-open::before { top: 0; }
+.rma-pv:is(.rma-pv--split, .rma-pv--tabs).is-phone { display: block; }
+.rma-pv:is(.rma-pv--split, .rma-pv--tabs).is-phone .rma-pv-list { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 10px; margin-top: 12px; overflow: hidden; border: 0; }
+.rma-pv:is(.rma-pv--split, .rma-pv--tabs).is-phone .rma-pv-item { grid-area: auto; }
+.rma-pv--cover { position: relative; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: var(--pv-radius); background: #dfe4e8; }
+.rma-pv--cover .rma-pv-media { position: absolute; inset: 0; }
+.rma-pv--cover .rma-pv-media .rma-pv-image { position: static; height: 100% !important; aspect-ratio: auto !important; border-radius: 0 !important; }
+.rma-pv--cover .rma-pv-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, var(--pv-shade), transparent 85%), linear-gradient(to top, var(--pv-shade), transparent 65%); opacity: .82; }
+.rma-pv--cover .rma-pv-list { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 220px; padding: 20px 24px; border: 0; }
+.rma-pv--cover .rma-pv-item { width: 55%; border: 0; }
+.rma-pv--cover .rma-pv-item.is-open::before { display: none; }
+.rma-pv--cover .rma-pv-line--title { height: 11px; }
+.rma-pv--cover .rma-pv-item.is-open .rma-pv-line--title { opacity: 1; }
+.rma-pv--cover .rma-pv-shown { position: absolute; right: 24px; bottom: 16px; width: 27%; padding-top: 8px; border-top: 2px solid var(--pv-accent); }
+.rma-pv--cover .rma-pv-line--text { opacity: .8; }
+.rma-pv--cover.is-phone .rma-pv-list { padding: 40px 16px 16px; }
+.rma-pv--cover.is-phone .rma-pv-item { width: 85%; }
+.rma-pv--cover.is-phone .rma-pv-shown { position: static; order: 1; width: auto; margin-top: 8px; }

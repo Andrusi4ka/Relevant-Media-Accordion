@@ -62,6 +62,44 @@
 		});
 	}
 
+	/* Cover, Split, Tabs: one item always shows. */
+	function activate(item) {
+		var root = item.closest('[data-rma]');
+		if (item.classList.contains('is-open')) {
+			return;
+		}
+		ownItems(root).forEach(function (el) {
+			var on = el === item;
+			var trigger = el.querySelector('.rma-trigger');
+			el.classList.toggle('is-open', on);
+			trigger.setAttribute(trigger.hasAttribute('aria-expanded') ? 'aria-expanded' : 'aria-pressed', on ? 'true' : 'false');
+		});
+		showMedia(root, item.getAttribute('data-index'));
+	}
+
+	/* The item of such a layout an event is in; in Cover its title only. */
+	function layoutItem(e) {
+		var item = e.target.closest ? e.target.closest('[data-rma-layout] .rma-item') : null;
+		if (item && 'cover' === item.closest('[data-rma]').getAttribute('data-rma-layout') && !e.target.closest('.rma-trigger')) {
+			return null;
+		}
+		return item;
+	}
+
+	var CAN_HOVER = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+	var scrolling = null; // the row a tap is scrolling: its items do not switch on the way
+
+	/* A tapped item of a row that scrolls comes to its start. */
+	function scrollToItem(item) {
+		var list = item.parentNode;
+		if (list.scrollWidth <= list.clientWidth + 8) {
+			return;
+		}
+		scrolling = list;
+		setTimeout(function () { scrolling = null; }, 700);
+		list.scrollBy({ left: item.getBoundingClientRect().left - list.getBoundingClientRect().left, behavior: 'smooth' });
+	}
+
 	/* On phones a long item above may close and pull the clicked title off screen: bring it back. */
 	function keepInView(trigger) {
 		if (!MOBILE || !MOBILE.matches) {
@@ -129,7 +167,53 @@
 		}
 	}
 
+	/* With a mouse the item shows when the pointer rests on it, not when it only passes. */
+	var hoverTimer;
+	document.addEventListener('pointerover', function (e) {
+		if (e.pointerType !== 'mouse') {
+			return;
+		}
+		clearTimeout(hoverTimer);
+		var item = layoutItem(e);
+		if (item && 'hover' === item.closest('[data-rma]').getAttribute('data-switch')) {
+			hoverTimer = setTimeout(function () { activate(item); }, 90);
+		}
+	});
+	document.addEventListener('focusin', function (e) {
+		var item = layoutItem(e);
+		if (item && 'hover' === item.closest('[data-rma]').getAttribute('data-switch') && e.target.matches(':focus-visible')) {
+			activate(item);
+		}
+	});
+
+	/* Swiping the row of Split and Tabs: the image follows. */
+	var scrollFrame = 0;
+	document.addEventListener('scroll', function (e) {
+		var list = e.target;
+		if (CAN_HOVER || scrollFrame || list === scrolling || !list.classList || !list.classList.contains('rma-list') || !list.closest('[data-rma-layout]')) {
+			return;
+		}
+		scrollFrame = requestAnimationFrame(function () {
+			scrollFrame = 0;
+			var max = list.scrollWidth - list.clientWidth;
+			var items = ownItems(list.closest('[data-rma]'));
+			if (max > 8) {
+				activate(items[Math.min(items.length - 1, Math.max(0, Math.round(Math.abs(list.scrollLeft) / max * (items.length - 1))))]);
+			}
+		});
+	}, { capture: true, passive: true });
+
 	document.addEventListener('click', function (e) {
+		if (e.target.closest && e.target.closest('[data-rma-layout]')) {
+			var chosen = layoutItem(e);
+			// Not a link or the button in its text.
+			if (chosen && !e.target.closest('.rma-body a')) {
+				clearTimeout(hoverTimer);
+				activate(chosen);
+				scrollToItem(chosen);
+			}
+			return;
+		}
 		var trigger = e.target.closest ? e.target.closest('.rma-trigger') : null;
 		// The lines of text a closed item shows open it too, unless they are being selected.
 		var teaser = !trigger && e.target.closest ? e.target.closest('.rma-teaser') : null;
@@ -144,13 +228,16 @@
 	/* Arrow keys, Home and End move between the titles of one accordion. */
 	document.addEventListener('keydown', function (e) {
 		var trigger = e.target.closest ? e.target.closest('.rma-trigger') : null;
-		if (!trigger || ['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) === -1) {
+		if (!trigger || ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(e.key) === -1) {
 			return;
 		}
 		var root = trigger.closest('[data-rma]');
+		if (0 === e.key.indexOf('Arrow') && /Right|Left/.test(e.key) && !root.hasAttribute('data-rma-layout')) {
+			return;
+		}
 		var triggers = ownItems(root).map(function (el) { return el.querySelector('.rma-trigger'); });
 		var i = triggers.indexOf(trigger);
-		var next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: triggers.length - 1 }[e.key];
+		var next = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: triggers.length - 1 }[e.key];
 		next = (next + triggers.length) % triggers.length;
 		e.preventDefault();
 		triggers[next].focus();
