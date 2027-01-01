@@ -132,29 +132,42 @@ rma_t( 'render: no hover color unless set', false === strpos( $html, '--rma-titl
 $hover = rma_sanitize_settings( array( 'title_color_hover' => 'red;}body{x:y' ) );
 rma_t( 'settings: bad hover color refused', '' === $hover['title_color_hover'] );
 
-/* ---------- A shortcode instead of the image ---------- */
+/* ---------- Icon ---------- */
 
-add_shortcode( 'rma_test_box', function ( $atts ) {
-	return '<form id="rma-test-form" data-n="' . esc_attr( isset( $atts['n'] ) ? $atts['n'] : '' ) . '"></form>';
+$icon_items = array( array( 'title' => 'A', 'text' => 'T', 'icon_type' => 'builtin', 'icon' => 'star' ) );
+$html = rma_render_accordion( $icon_items, rma_sanitize_settings( array() ) );
+rma_t( 'icon: default adds no class or variable', false === strpos( $html, 'rma--icon-' ) && false === strpos( $html, '--rma-icon' ) );
+$icon = array( 'icon_bg_shape' => 'circle', 'icon_square' => 'yes', 'icon_size' => '40', 'icon_size_mobile' => '30px', 'icon_color' => '#112233', 'icon_color_open' => '#aa5500', 'icon_bg_color' => '#eeeeee', 'icon_bg_color_open' => '#123456' );
+$html = rma_render_accordion( $icon_items, rma_sanitize_settings( $icon ) );
+rma_t( 'icon: shape, size and colors', false !== strpos( $html, 'rma--icon-square' ) && false !== strpos( $html, '--rma-icon-size:40px' ) && false !== strpos( $html, '--rma-icon-size-m:30px' ) && false !== strpos( $html, '--rma-icon-color-open:#aa5500' ) && false !== strpos( $html, '--rma-icon-bg-open:#123456' ) );
+$html = rma_render_accordion( $icon_items, rma_sanitize_settings( array( 'icon_bg_shape' => 'none' ) + $icon ) );
+rma_t( 'icon: no background, no background colors, no square', false !== strpos( $html, 'rma--icon-none' ) && false === strpos( $html, 'rma--icon-square' ) && false === strpos( $html, '--rma-icon-bg' ) );
+$html = rma_render_accordion( $icon_items, rma_sanitize_settings( array( 'icon_bg_shape' => 'none', 'layout' => 'split' ) ) );
+rma_t( 'icon: shape in the other layouts', false !== strpos( $html, 'rma--icon-none' ) );
+$html = rma_render_accordion( $icon_items, rma_sanitize_settings( array( 'icon_image_fit' => 'fill', 'layout' => 'tabs' ) ) );
+rma_t( 'icon: own image fills the shape', false !== strpos( $html, 'rma--icon-fill' ) );
+$html = rma_render_accordion( $icon_items, rma_sanitize_settings( array( 'icon_image_fit' => 'fill', 'icon_bg_shape' => 'none' ) ) );
+rma_t( 'icon: nothing to fill without a background', false === strpos( $html, 'rma--icon-fill' ) );
+$html = rma_render_accordion( $icon_items, rma_sanitize_settings( array( 'icon_bg_shape' => 'circle-border', 'icon_square' => 'yes', 'icon_bg_color' => '#eeeeee', 'icon_border_color' => '#112233', 'icon_border_color_open' => '#aa5500' ) ) );
+rma_t( 'icon: frame, its colors and no background color', false !== strpos( $html, 'rma--icon-square rma--icon-border' ) && false !== strpos( $html, '--rma-icon-border:#112233' ) && false !== strpos( $html, '--rma-icon-border-open:#aa5500' ) && false === strpos( $html, '--rma-icon-bg' ) );
+$icon = rma_sanitize_settings( array( 'icon_bg_shape' => 'x', 'icon_color_open' => 'red;}', 'icon_size' => '2em' ) );
+rma_t( 'icon: bad values refused', 'circle' === $icon['icon_bg_shape'] && '' === $icon['icon_color_open'] && '' === $icon['icon_size'] );
+
+/* ---------- Classes ---------- */
+
+rma_t( 'classes: several kept apart, each made safe', 'one two-x three' === rma_css_classes( '  one two-x "three ' ) && 'a b' === rma_sanitize_settings( array( 'el_class' => 'a  b' ) )['el_class'] );
+
+/* ---------- The image ---------- */
+
+// Up to 0.8.0 an item could show a shortcode instead: it no longer runs, the item has its image or none.
+add_shortcode( 'rma_test_box', function () {
+	return '<form id="rma-test-form"></form>';
 } );
-$items = rma_sanitize_items( array(
-	array( 'title' => 'Box', 'media_type' => 'shortcode', 'shortcode' => ' [rma_test_box n="7"]<script>alert(1)</script> ', 'image' => 12 ),
-	array( 'title' => 'Plain', 'media_type' => 'nope', 'shortcode' => array( 'x' ) ),
-	array( 'title' => '', 'media_type' => 'shortcode', 'shortcode' => '[rma_test_box]' ),
-	array( 'title' => 'Old' ),
-) );
-rma_t( 'shortcode: kept, scripts out', 'shortcode' === $items[0]['media_type'] && 0 === strpos( $items[0]['shortcode'], '[rma_test_box n="7"]' ) && false === stripos( $items[0]['shortcode'], '<script' ) );
-rma_t( 'shortcode: unknown type is the image', 'image' === $items[1]['media_type'] && '' === $items[1]['shortcode'] );
-rma_t( 'shortcode: a row with only one is kept', 4 === count( $items ) );
-rma_t( 'shortcode: old items show their image', 'image' === $items[3]['media_type'] );
-$html = rma_render_accordion( $items, rma_sanitize_settings( array() ) );
-rma_t( 'shortcode: runs, once per item', 1 === substr_count( $html, 'data-n="7"' ) && 2 === substr_count( $html, 'id="rma-test-form"' ) );
-rma_t( 'shortcode: a place for it on phones', 2 === substr_count( $html, 'data-rma-slot=' ) );
-rma_t( 'shortcode: not hidden from screen readers', false !== strpos( $html, '<div class="rma-media"><div' ) && 2 === substr_count( $html, 'data-index="1" aria-hidden="true"' ) + substr_count( $html, 'data-index="3" aria-hidden="true"' ) );
-$html = rma_render_accordion( $items, rma_sanitize_settings( array( 'mobile_image' => 'hide' ) ) );
-rma_t( 'shortcode: none on phones when images are hidden there', false === strpos( $html, 'data-rma-slot=' ) );
-$html = rma_render_accordion( array( array( 'title' => 'Image only' ) ), rma_sanitize_settings( array() ) );
-rma_t( 'shortcode: without one, as before', false !== strpos( $html, '<div class="rma-media" aria-hidden="true"><div' ) && false === strpos( $html, 'data-index="0" aria-hidden' ) );
+$old  = array( 'title' => 'Box', 'media_type' => 'shortcode', 'shortcode' => '[rma_test_box]', 'image' => 12 );
+$html = rma_render_accordion( array( $old ), rma_sanitize_settings( array() ) );
+rma_t( 'image: an old shortcode does not run', false === strpos( $html, 'rma-test-form' ) && false === strpos( $html, 'rma_test_box' ) );
+rma_t( 'image: an old shortcode is not saved again', ! array_key_exists( 'shortcode', rma_sanitize_items( array( $old ) )[0] ) && 12 === rma_sanitize_items( array( $old ) )[0]['image'] );
+rma_t( 'image: hidden from screen readers', false !== strpos( $html, '<div class="rma-media" aria-hidden="true"><div' ) );
 
 /* ---------- Closed items: the first lines of the text ---------- */
 
@@ -177,14 +190,14 @@ rma_t( 'ranges: any number in it, the nearest outside, the default for none', '3
 
 $items = rma_sanitize_items( array(
 	array( 'title' => 'One', 'text' => 'First', 'btn_url' => '/x' ),
-	array( 'title' => 'Two', 'text' => 'Second', 'media_type' => 'shortcode', 'shortcode' => '[rma_test_box n="3"]' ),
+	array( 'title' => 'Two', 'text' => 'Second' ),
 	array( 'title' => 'Three' ),
 ) );
 rma_t( 'layout: an unknown one is the accordion', 'accordion' === rma_sanitize_settings( array( 'layout' => 'x' ) )['layout'] );
 foreach ( array( 'cover', 'split', 'tabs' ) as $l ) {
 	$html = rma_render_accordion( $items, rma_sanitize_settings( array( 'layout' => $l, 'open_first' => '', 'closed_show' => 'text', 'sticky' => 'yes' ) ) );
 	rma_t( "layout $l: its own markup, the first item shown", false !== strpos( $html, 'data-rma-layout="' . $l . '"' ) && 1 === substr_count( $html, 'rma-item is-open' ) && 3 === substr_count( $html, 'rma-trigger' ) && false === strpos( $html, 'rma-panel' ) && false === strpos( $html, 'rma-teaser' ) && false === strpos( $html, 'rma--sticky' ) );
-	rma_t( "layout $l: texts, button and shortcode once", 1 === substr_count( $html, 'First' ) && 1 === substr_count( $html, 'Second' ) && 1 === substr_count( $html, 'href="/x"' ) && 1 === substr_count( $html, 'data-n="3"' ) );
+	rma_t( "layout $l: texts and button once", 1 === substr_count( $html, 'First' ) && 1 === substr_count( $html, 'Second' ) && 1 === substr_count( $html, 'href="/x"' ) );
 	rma_t( "layout $l: tags closed", substr_count( $html, '<div' ) === substr_count( $html, '</div>' ) && substr_count( $html, '<button' ) === substr_count( $html, '</button>' ) );
 }
 $html = rma_render_accordion( $items, rma_sanitize_settings( array( 'layout' => 'split' ) ) );
@@ -200,10 +213,9 @@ update_post_meta( $draft, '_rma_items', array( array( 'title' => 'Hidden' ) ) );
 rma_t( 'saved: a draft does not show', null === rma_get_saved( $draft ) && '' === rma_shortcode( array( 'id' => $draft ) ) );
 wp_update_post( array( 'ID' => $draft, 'post_status' => 'publish' ) );
 rma_t( 'saved: published shows', false !== strpos( rma_shortcode( array( 'id' => $draft ) ), 'Hidden' ) );
-update_post_meta( $draft, '_rma_items', array( array( 'title' => 'Itself', 'media_type' => 'shortcode', 'shortcode' => '[rel_media_accordion id="' . $draft . '"][rma_test_box]' ) ) );
-$html = do_shortcode( '[rel_media_accordion id="' . $draft . '"]' );
-rma_t( 'shortcode: an accordion in itself ends', 1 === substr_count( $html, 'data-rma ' ) && false !== strpos( $html, 'rma-test-form' ) );
-rma_t( 'shortcode: the next accordion shows again', false !== strpos( rma_shortcode( array( 'id' => $draft ) ), 'Itself' ) );
+rma_t( 'saved: several classes in the shortcode', false !== strpos( rma_shortcode( array( 'id' => $draft, 'class' => 'one two' ) ), ' one two"' ) );
+$html = render_block( array( 'blockName' => 'relevant/media-accordion', 'attrs' => array( 'id' => $draft, 'className' => 'one two', 'align' => 'wide' ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+rma_t( 'block: its classes and alignment', false !== strpos( $html, ' one two alignwide"' ) );
 wp_delete_post( $draft, true );
 rma_t( 'saved: other post types refused', null === rma_get_saved( (int) get_option( 'page_on_front' ) ?: 1 ) );
 

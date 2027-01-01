@@ -34,7 +34,11 @@ add_action( 'init', function () {
 			if ( ! $id ) {
 				return '';
 			}
-			return rma_shortcode( array( 'id' => $id, 'class' => isset( $attrs['className'] ) ? $attrs['className'] : '' ) );
+			$class = isset( $attrs['className'] ) ? $attrs['className'] : '';
+			if ( ! empty( $attrs['align'] ) ) {
+				$class .= ' align' . $attrs['align'];
+			}
+			return rma_shortcode( array( 'id' => $id, 'class' => $class ) );
 		},
 	) );
 }, 20 );
@@ -42,8 +46,8 @@ add_action( 'init', function () {
 /** The list of saved accordions for the block's dropdown. */
 add_action( 'enqueue_block_editor_assets', function () {
 	$options = array();
-	foreach ( get_posts( array( 'post_type' => 'rma_accordion', 'post_status' => 'publish', 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC' ) ) as $post ) {
-		$options[] = array( 'value' => $post->ID, 'label' => ( $post->post_title ? $post->post_title : __( '(no name)', 'relevant-media-accordion' ) ) . ' (#' . $post->ID . ')' );
+	foreach ( rma_accordion_names() as $id => $name ) {
+		$options[] = array( 'value' => $id, 'label' => $name );
 	}
 	wp_add_inline_script( 'rma-block', 'window.rmaBlock = ' . wp_json_encode( array(
 		'accordions' => $options,

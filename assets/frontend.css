@@ -10,8 +10,9 @@
 	--rma-text: var(--wd-text-color, #55616b);
 	--rma-border: rgba(0, 0, 0, .12);
 	--rma-icon: 2.5em;
-	/* Where the text starts under a title with an icon: the icon (2.5em of .9 of the title's size) and the gap after it. */
-	--rma-indent: calc(var(--rma-title-size, clamp(1.08rem, 1.05rem + .35vw, 1.35rem)) * 2.25 + 16px);
+	/* Where the text starts under a title with an icon: the icon (its own size, else 2.5em of .9 of the title's size) and the gap after it. */
+	--rma-icon-ratio: 2.25;
+	--rma-indent: calc(var(--rma-icon-size, calc(var(--rma-title-size, clamp(1.08rem, 1.05rem + .35vw, 1.35rem)) * var(--rma-icon-ratio))) + 16px);
 	--rma-speed: .45s;
 	--rma-ease: cubic-bezier(.2, .7, .2, 1);
 	--rma-sticky-top: 100px;
@@ -86,17 +87,31 @@
 	flex: none;
 	display: grid;
 	place-items: center;
-	width: var(--rma-icon);
-	height: var(--rma-icon);
+	--rma-icon-box: var(--rma-icon-size, var(--rma-icon));
+	width: var(--rma-icon-box);
+	height: var(--rma-icon-box);
 	border-radius: 50%;
-	background: color-mix(in srgb, var(--rma-accent) 12%, transparent);
-	color: var(--rma-accent);
+	background: var(--rma-icon-bg, color-mix(in srgb, var(--rma-accent) 12%, transparent));
+	color: var(--rma-icon-color, var(--rma-accent));
 	font-size: .9em;
 	transition: background-color var(--rma-speed) var(--rma-ease), color var(--rma-speed) var(--rma-ease);
 }
 .rma-icon img { display: block; width: 50%; height: 50%; object-fit: contain; }
 .rma-icon .rma-svg { display: block; width: 46%; height: 46%; }
-.rma-item.is-open .rma-icon { background: var(--rma-accent); color: #fff; }
+.rma-item.is-open .rma-icon { background: var(--rma-icon-bg-open, var(--rma-accent)); color: var(--rma-icon-color-open, #fff); }
+.rma--icon-square .rma-icon { border-radius: 0; }
+/* An own image over the whole circle or square. */
+.rma--icon-fill .rma-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+/* A Font Awesome icon is a letter: it grows with a size of its own. */
+.rma-icon i { font-size: calc(var(--rma-icon-size, 2.5em) * .4); }
+@media (max-width: 1024px) {
+	.rma-icon { --rma-icon-box: var(--rma-icon-size-t, var(--rma-icon-size, var(--rma-icon))); }
+	.rma-icon i { font-size: calc(var(--rma-icon-size-t, var(--rma-icon-size, 2.5em)) * .4); }
+}
+@media (max-width: 768.98px) {
+	.rma-icon { --rma-icon-box: var(--rma-icon-size-m, var(--rma-icon-size-t, var(--rma-icon-size, var(--rma-icon)))); }
+	.rma-icon i { font-size: calc(var(--rma-icon-size-m, var(--rma-icon-size-t, var(--rma-icon-size, 2.5em))) * .4); }
+}
 
 .rma-title { flex: 1 1 auto; min-width: 0; transition: opacity .25s, color .25s; }
 .rma-item:not(.is-open) .rma-title { opacity: .72; }
@@ -279,9 +294,8 @@
 	transition: opacity .6s ease, transform 1.2s var(--rma-ease);
 }
 .rma-media-item.is-active { opacity: 1; transform: none; z-index: 1; }
-/* Not the images a shortcode shows (a slider's): those are its own. */
-.rma-media-item:where(:not(.rma-media-item--shortcode)) img,
-.rma-inline-media:where(:not(.rma-inline-media--shortcode)) img {
+.rma-media-item img,
+.rma-inline-media img {
 	display: block;
 	width: 100%;
 	height: 100%;
@@ -289,25 +303,9 @@
 	object-fit: cover;
 	object-position: var(--rma-object-position, center center);
 }
-.rma--fit-contain .rma-media-item:where(:not(.rma-media-item--shortcode)) img,
-.rma--fit-contain .rma-inline-media:where(:not(.rma-inline-media--shortcode)) img { object-fit: contain; }
+.rma--fit-contain .rma-media-item img,
+.rma--fit-contain .rma-inline-media img { object-fit: contain; }
 .rma-media-empty { display: block; width: 100%; height: 100%; }
-
-/* A shortcode instead of the image: it fills the frame, what is taller scrolls in it. Closed, it is
-   hidden for the keyboard too (an image is only see-through), and not scaled: a slider measures itself. */
-.rma-media-item--shortcode {
-	overflow: auto;
-	visibility: hidden;
-	transform: none;
-	transition: opacity .6s ease, visibility 0s linear .6s;
-}
-.rma-media-item--shortcode.is-active { visibility: visible; transition: opacity .6s ease, visibility 0s; }
-.rma-shortcode { height: 100%; }
-/* Relevant Slider: the corners of tilted photos past its edge are no reason to scroll. */
-.rma-shortcode > .wp-swiper { overflow: clip; }
-/* With Height Auto it takes the height of the page builder's column, which changes as items open:
-   here its place is the frame. Auto on some devices only: no class, but the height its script gives it. */
-.rma-media-item--shortcode > .rma-shortcode > .wp-swiper:is(.wp-swiper--fill, [style^="height:"], [style*="; height:"]) { height: 100% !important; }
 
 /* Image inside the item is for small screens only. */
 .rma-inline-media { display: none; margin: 0 0 18px; }
@@ -326,19 +324,13 @@
 		overflow: hidden;
 		border-radius: var(--rma-radius);
 	}
-	/* A shortcode on phones: at least the frame's height, taller when it needs more (no scrolling inside). */
-	.rma-inline-media--shortcode { display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; }
-	.rma-inline-media--shortcode:empty { display: none; }
-	.rma-inline-media--shortcode .rma-shortcode { height: auto; }
-	.rma-inline-media--shortcode > .rma-shortcode > .wp-swiper:is(.wp-swiper--fill, [style^="height:"], [style*="; height:"]) { height: auto !important; aspect-ratio: var(--rma-aspect-m, var(--rma-aspect-t, var(--rma-aspect, 4 / 3))); }
-	.rma--frame-custom .rma-inline-media--shortcode > .rma-shortcode > .wp-swiper:is(.wp-swiper--fill, [style^="height:"], [style*="; height:"]) { height: var(--rma-height-m, var(--rma-height-t, var(--rma-height, 400px))) !important; aspect-ratio: auto; }
 	.rma-item.has-icon .rma-body { padding-left: 0; }
 	.rma .rma-trigger { padding: 18px 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.rma { --rma-speed: 0s; }
-	.rma-media-item, .rma-media-item--shortcode.is-active, .rma-body, .rma-teaser, .rma-item.is-open .rma-teaser { transition: none; }
+	.rma-media-item, .rma-body, .rma-teaser, .rma-item.is-open .rma-teaser { transition: none; }
 }
 
 /* ---------- Tablet (769–1024px): its own layout, else the desktop's ---------- */
@@ -355,11 +347,11 @@
 @media (max-width: 1024px) {
 	.rma { --rma-aspect-tab: var(--rma-aspect-t, var(--rma-aspect, 4 / 3)); --rma-object-position-tab: var(--rma-object-position-t, var(--rma-object-position, center center)); --rma-radius-tab: var(--rma-radius-t, var(--rma-radius)); }
 	.rma .rma-media-frame { aspect-ratio: var(--rma-aspect-tab); border-radius: var(--rma-radius-tab); }
-	.rma .rma-media-item:where(:not(.rma-media-item--shortcode)) img { object-position: var(--rma-object-position-tab); }
+	.rma .rma-media-item img { object-position: var(--rma-object-position-tab); }
 }
 @media (max-width: 768.98px) {
 	.rma .rma-inline-media { aspect-ratio: var(--rma-aspect-m, var(--rma-aspect-tab)); border-radius: var(--rma-radius-m, var(--rma-radius-tab)); }
-	.rma .rma-inline-media:where(:not(.rma-inline-media--shortcode)) img { object-position: var(--rma-object-position-m, var(--rma-object-position-tab)); }
+	.rma .rma-inline-media img { object-position: var(--rma-object-position-m, var(--rma-object-position-tab)); }
 }
 
 /* ---------- Size "Custom": a height instead of an aspect ratio (400px by default) ---------- */
@@ -369,7 +361,6 @@
 }
 @media (max-width: 768.98px) {
 	.rma.rma--frame-custom .rma-inline-media { aspect-ratio: auto; height: var(--rma-height-m, var(--rma-height-t, var(--rma-height, 400px))); }
-	.rma.rma--frame-custom .rma-inline-media--shortcode { height: auto; min-height: var(--rma-height-m, var(--rma-height-t, var(--rma-height, 400px))); }
 }
 
 /* ---------- Size "Height of the list": as tall as the list beside it, whatever is open ---------- */
@@ -380,7 +371,7 @@
 
 /* The title's size on tablet and mobile: its own, else the larger device's. */
 @media (max-width: 1024px) {
-	.rma { --rma-indent: calc(var(--rma-title-size-t, var(--rma-title-size, clamp(1.08rem, 1.05rem + .35vw, 1.35rem))) * 2.25 + 16px); }
+	.rma { --rma-indent: calc(var(--rma-icon-size-t, var(--rma-icon-size, calc(var(--rma-title-size-t, var(--rma-title-size, clamp(1.08rem, 1.05rem + .35vw, 1.35rem))) * var(--rma-icon-ratio)))) + 16px); }
 	.rma .rma-heading { font-size: var(--rma-title-size-t, var(--rma-title-size, clamp(1.08rem, 1.05rem + .35vw, 1.35rem))); line-height: var(--rma-title-lh-t, var(--rma-title-lh, 1.3)); }
 }
 @media (max-width: 768.98px) {
@@ -536,7 +527,7 @@
 	.rma:is(.rma--layout-split, .rma--layout-tabs) .rma-media { display: block; order: -1; grid-area: auto; }
 	.rma:is(.rma--layout-split, .rma--layout-tabs) .rma-media-frame { aspect-ratio: var(--rma-aspect-m, var(--rma-aspect-tab)); min-height: 0; border-radius: var(--rma-radius-m, var(--rma-radius-tab)); }
 	.rma.rma--frame-custom:is(.rma--layout-split, .rma--layout-tabs) .rma-media-frame { aspect-ratio: auto; height: var(--rma-height-m, var(--rma-height-t, var(--rma-height, 400px))); }
-	.rma:is(.rma--layout-split, .rma--layout-tabs) .rma-media-item:where(:not(.rma-media-item--shortcode)) img { object-position: var(--rma-object-position-m, var(--rma-object-position-tab)); }
+	.rma:is(.rma--layout-split, .rma--layout-tabs) .rma-media-item img { object-position: var(--rma-object-position-m, var(--rma-object-position-tab)); }
 	.rma:is(.rma--layout-split, .rma--layout-tabs) .rma-list {
 		display: grid;
 		grid-auto-flow: column;
@@ -609,7 +600,7 @@
 }
 .rma--layout-cover .rma-item:not(.is-open) .rma-title { opacity: .68; }
 .rma--layout-cover .rma-item .rma-trigger:hover .rma-title { opacity: 1; }
-.rma--layout-cover .rma-item:not(.is-open) .rma-icon { background: color-mix(in srgb, var(--rma-title) 18%, transparent); color: var(--rma-title); }
+.rma--layout-cover .rma-item:not(.is-open) .rma-icon { background: var(--rma-icon-bg, color-mix(in srgb, var(--rma-title) 18%, transparent)); color: var(--rma-icon-color, var(--rma-title)); }
 /* All texts share one place, so the block keeps its height; only the shown one is there. */
 .rma.rma--layout-cover .rma-body {
 	grid-area: 1 / 2 / -1 / 3;
@@ -635,10 +626,25 @@
 	.rma.rma--layout-cover.rma--frame-custom .rma-list { min-height: var(--rma-height-m, var(--rma-height-t, var(--rma-height, 400px))); aspect-ratio: auto; }
 	.rma.rma--layout-cover .rma-heading { font-size: var(--rma-title-size-m, var(--rma-title-size-t, var(--rma-title-size, clamp(1.7rem, .9rem + 2.4vw, 4rem)))); line-height: var(--rma-title-lh-m, var(--rma-title-lh-t, var(--rma-title-lh, 1.12))); }
 	.rma.rma--layout-cover .rma-body { grid-area: var(--rma-after) / 1; align-self: start; margin-top: 24px; padding-top: 16px; }
-	.rma.rma--layout-cover .rma-media-item:where(:not(.rma-media-item--shortcode)) img { object-position: var(--rma-object-position-m, var(--rma-object-position-tab)); }
+	.rma.rma--layout-cover .rma-media-item img { object-position: var(--rma-object-position-m, var(--rma-object-position-tab)); }
 	.rma--layout-cover .rma-media-frame::after { opacity: .88; background: linear-gradient(to top, var(--rma-shade) 25%, transparent 130%); }
 }
 @media (prefers-reduced-motion: reduce) {
 	.rma.rma--layout-cover .rma-body,
 	.rma.rma--layout-cover .rma-item.is-open .rma-body { transition: none; }
 }
+
+/* ---------- Icons without a background (Style, Icon): the icon fills its whole size ---------- */
+.rma.rma--icon-none { --rma-icon: 1.5em; --rma-icon-ratio: 1.35; }
+.rma.rma--icon-none:is(.rma--layout-cover, .rma--layout-tabs) { --rma-icon: 1.1em; }
+.rma.rma--icon-none .rma-item .rma-icon { border-radius: 0; background: none; }
+.rma--icon-none .rma-item.is-open .rma-icon { color: var(--rma-icon-color-open, var(--rma-icon-color, var(--rma-accent))); }
+.rma--icon-none.rma--layout-cover .rma-item.is-open .rma-icon { color: var(--rma-icon-color-open, var(--rma-icon-color, var(--rma-title))); }
+.rma--icon-none .rma-icon :is(img, .rma-svg) { width: 100%; height: 100%; }
+.rma--icon-none .rma-icon i { font-size: calc(var(--rma-icon-box) * .9); }
+
+/* ---------- Icons in a frame, without a background ---------- */
+.rma.rma--icon-border .rma-item .rma-icon { box-sizing: border-box; border: 2px solid var(--rma-icon-border, color-mix(in srgb, var(--rma-accent) 30%, transparent)); background: none; transition: border-color var(--rma-speed) var(--rma-ease), color var(--rma-speed) var(--rma-ease); }
+.rma.rma--icon-border.rma--layout-cover .rma-item .rma-icon { border-color: var(--rma-icon-border, color-mix(in srgb, var(--rma-title) 40%, transparent)); }
+.rma.rma--icon-border .rma-item.is-open .rma-icon { border-color: var(--rma-icon-border-open, var(--rma-accent)); color: var(--rma-icon-color-open, var(--rma-icon-color, var(--rma-accent))); }
+.rma.rma--icon-border.rma--layout-cover .rma-item.is-open .rma-icon { border-color: var(--rma-icon-border-open, var(--rma-accent)); color: var(--rma-icon-color-open, var(--rma-icon-color, var(--rma-title))); }

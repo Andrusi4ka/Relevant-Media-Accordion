@@ -3,7 +3,7 @@
  * Plugin Name: Relevant Media Accordion
  * Plugin URI: https://github.com/Andrusi4ka/Relevant-Media-Accordion
  * Description: Accordion list with title, icon, text and button on one side and an image that follows the open item on the other. Made under its own admin menu; works with any theme and editor (shortcode, block, WPBakery element).
- * Version: 0.8.0
+ * Version: 0.9.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: relevant-media-accordion
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'RMA_VERSION', '0.8.0' );
+define( 'RMA_VERSION', '0.9.0' );
 define( 'RMA_FILE', __FILE__ );
 define( 'RMA_DIR', __DIR__ );
 define( 'RMA_REPOSITORY', 'https://github.com/Andrusi4ka/Relevant-Media-Accordion/' );
@@ -46,7 +46,7 @@ add_action( 'init', function () {
 /** Load the CSS in <head> when the page holds an accordion, to avoid a flash of unstyled content. */
 add_action( 'wp_enqueue_scripts', function () {
 	$post = get_post();
-	if ( $post instanceof WP_Post && ( has_shortcode( $post->post_content, 'rel_media_accordion' ) || has_block( 'relevant/media-accordion', $post ) ) ) {
+	if ( $post instanceof WP_Post && ( has_shortcode( $post->post_content, 'rel_media_accordion' ) || has_shortcode( $post->post_content, 'rma_saved' ) || has_block( 'relevant/media-accordion', $post ) ) ) {
 		wp_enqueue_style( 'rma-frontend' );
 		wp_enqueue_script( 'rma-frontend' );
 	}

@@ -82,23 +82,6 @@
 		$row.find('[data-rma-icon-panel]').each(function () {
 			this.hidden = this.getAttribute('data-rma-icon-panel') !== type;
 		});
-		var media = $row.find('[data-rma-media-type] input:checked').val() || 'image';
-		$row.find('[data-rma-media-panel]').each(function () {
-			this.hidden = this.getAttribute('data-rma-media-panel') !== media;
-		});
-	}
-
-	/* The small picture in the row's head: the image chosen, or a sign for a shortcode. */
-	function syncThumb($row) {
-		var $thumb = $row.find('[data-rma-thumb]').empty();
-		if ($row.find('[data-rma-media-type] input:checked').val() === 'shortcode') {
-			$('<span class="dashicons dashicons-shortcode" aria-hidden="true"></span>').appendTo($thumb);
-			return;
-		}
-		var src = $row.find('[data-rma-media="image"] .rma-media-preview img').attr('src');
-		if (src) {
-			$('<img alt="">').attr('src', src).appendTo($thumb);
-		}
 	}
 
 	function setOpen($row, open) {
@@ -161,12 +144,6 @@
 
 	$admin.on('change', '[data-rma-icon-type] input', function () {
 		syncIconPanels($(this).closest('[data-rma-row]'));
-	});
-
-	$admin.on('change', '[data-rma-media-type] input', function () {
-		var $row = $(this).closest('[data-rma-row]');
-		syncIconPanels($row);
-		syncThumb($row);
 	});
 
 	$admin.on('click', '[data-rma-duplicate]', function () {
@@ -281,7 +258,7 @@
 		showPage(this.getAttribute('data-rma-page'));
 	});
 
-	/* Tabs inside a page (Style: Items, Title, Text, Image, Button). */
+	/* Tabs inside a page (Style: Items, Icon, Title, Text, Image, Button). */
 	var tabKey = 'rmaSettingsTab';
 
 	function showTab(key) {
@@ -321,13 +298,18 @@
 
 	/* A field shown only while others have some values (data-rma-show: { key: [values] }),
 	   as Relevant Slider hides the shape of a Link button. */
-	function settingValue(key) {
+	function setting(key) {
 		var $f = $settings.find('[name="rma_settings[' + key + ']"]');
-		if ($f.filter(':radio').length) {
+		if ($f.is(':radio')) {
 			return $f.filter(':checked').val() || '';
+		}
+		// A switch: its hidden field is there too.
+		if ($f.filter(':checkbox').length) {
+			return $f.filter(':checkbox').is(':checked') ? 'yes' : '';
 		}
 		return $f.last().val() || '';
 	}
+
 	function syncShown() {
 		$settings.find('[data-rma-show]').each(function () {
 			var rules = {};
@@ -335,7 +317,7 @@
 			// A list of rules: any of them.
 			var shown = (Array.isArray(rules) ? rules : [rules]).some(function (rule) {
 				return Object.keys(rule).every(function (key) {
-					return rule[key].indexOf(settingValue(key)) > -1;
+					return rule[key].indexOf(setting(key)) > -1;
 				});
 			});
 			this.hidden = !shown;
@@ -396,17 +378,6 @@
 		}).join(',') + ',' + (alpha / 100) + ')';
 	}
 
-	function nameOf(hex) {
-		var i = swatches.indexOf(hex);
-		return i > -1 ? swatchNames[i] : '';
-	}
-
-	function colorText(color) {
-		var text = color.alpha < 100 ? color.hex.toUpperCase() + ' · ' + color.alpha + '%' : color.hex.toUpperCase();
-		var name = nameOf(color.hex);
-		return name ? text + ' · ' + name : text;
-	}
-
 	// 82% of the color, 18% black: the hover the front end makes (frontend.css, color-mix).
 	function darker(c) {
 		var hex = '#' + [1, 3, 5].map(function (i) {
@@ -423,13 +394,26 @@
 	}
 
 	function fallback(key, $pick) {
-		var style = $('input[name="rma_settings[button_style]"]:checked').val() || 'flat';
+		var style = setting('button_style') || 'flat';
 		var white = { hex: '#ffffff', alpha: 100 };
 		// Cover: white over the image.
-		if (('title_color' === key || 'text_color' === key) && 'cover' === $('input[name="rma_settings[layout]"]:checked').val()) {
+		if (('title_color' === key || 'text_color' === key) && 'cover' === setting('layout')) {
 			return white;
 		}
 		switch (key) {
+			case 'icon_color':
+				return effective('cover' === setting('layout') ? 'title_color' : 'accent_color');
+			case 'icon_color_open':
+				return 'circle' === setting('icon_bg_shape') ? white : effective('icon_color');
+			case 'icon_border_color':
+			case 'icon_bg_color':
+				// A light tint, as frontend.css mixes it.
+				var cover = 'cover' === setting('layout');
+				var tint = effective(cover ? 'title_color' : 'accent_color');
+				return tint ? { hex: tint.hex, alpha: Math.round(tint.alpha * ('icon_border_color' === key ? (cover ? 0.4 : 0.3) : (cover ? 0.18 : 0.12))) } : null;
+			case 'icon_border_color_open':
+			case 'icon_bg_color_open':
+				return effective('accent_color');
 			case 'title_color_hover':
 				return effective('title_color');
 			case 'item_border':
@@ -458,18 +442,12 @@
 		return parseColor(($pick || $()).attr('data-theme-color'));
 	}
 
-	// The swatch shows the color the site uses. Empty field: that default, marked "default";
-	// with no known default, the swatch is struck through.
+	// The swatch shows the color the site uses: the field's own, else that default.
+	// With no known default it is struck through.
 	function paint($pick) {
-		var color = parseColor($pick.find('.rma-color-pick__value').val());
-		var shown = color || fallback($pick.attr('data-rma-key') || '', $pick);
-		$pick.toggleClass('is-theme', !color).toggleClass('is-unknown', !shown);
+		var shown = parseColor($pick.find('.rma-color-pick__value').val()) || fallback($pick.attr('data-rma-key') || '', $pick);
+		$pick.toggleClass('is-unknown', !shown);
 		$pick.find('.rma-color-pick__chip').css('box-shadow', shown ? 'inset 0 0 0 60px ' + colorValue(shown.hex, shown.alpha) : '');
-		var text = L.themeColor || 'Theme color';
-		if (shown) {
-			text = color ? colorText(color) : (shown.alpha < 100 ? shown.hex.toUpperCase() + ' · ' + shown.alpha + '%' : shown.hex.toUpperCase()) + ' · ' + (L.byDefault || 'default');
-		}
-		$pick.find('.rma-color-pick__text').text(text);
 	}
 
 	// Defaults follow other settings (accent, button style): repaint the settings' pickers.
@@ -480,7 +458,7 @@
 			}
 		});
 	}
-	$(document).on('change', '.rma-color-pick__value, input[name="rma_settings[button_style]"]', paintSettings);
+	$(document).on('change', '.rma-color-pick__value, input[name="rma_settings[button_style]"], input[name="rma_settings[layout]"], [name="rma_settings[icon_bg_shape]"]', paintSettings);
 
 	function setValue($pick, value) {
 		var $input = $pick.find('.rma-color-pick__value');
@@ -650,23 +628,13 @@
 			done();
 		}
 	});
+
 	/* ---------- Layout preview: a sketch of the accordion, no real images or text ---------- */
 
 	var $preview = $('[data-rma-preview]');
 	var $canvas = $preview.find('[data-rma-preview-canvas]');
 	var device = 'desktop';
 	var openSet = null; // indexes of open items in the sketch; null: as the settings start it
-
-	function setting(key) {
-		var $f = $('[name="rma_settings[' + key + ']"]');
-		if ($f.is(':radio')) {
-			return $f.filter(':checked').val() || '';
-		}
-		if ($f.filter(':checkbox').length) {
-			return $f.filter(':checkbox').is(':checked') ? 'yes' : '';
-		}
-		return $f.last().val() || '';
-	}
 
 	function css(c) {
 		return c ? colorValue(c.hex, c.alpha) : '';
@@ -685,7 +653,7 @@
 				text: $.trim((field('text').val() || '').replace(/<[^>]*>|&nbsp;/g, '')) !== '',
 				button: $.trim(field('btn_url').val() || '') !== '',
 				icon: 'none' !== iconType && (iconType !== 'image' || field('icon_image').val()),
-				image: field('media_type').filter(':checked').val() === 'shortcode' ? ($.trim(field('shortcode').val() || '') !== '' && 'shortcode') : !!field('image').val()
+				image: !!field('image').val()
 			});
 		});
 		return items;
@@ -725,7 +693,7 @@
 	function imageSketch(has, ratio, radius, height) {
 		var style = 'border-radius:' + radius + ';' + (height ? 'height:' + height + ';' : 'aspect-ratio:' + ratio + ';');
 		return '<div class="rma-pv-image' + (has ? '' : ' is-empty') + '" style="' + style + '">'
-			+ (has ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + (has === 'shortcode' ? '<path d="M8 4H4v16h4M16 4h4v16h-4M14 8l-4 8" />' : '<path d="M3 18l5-6 4 4 3-3 6 5" /><circle cx="16" cy="8" r="2" />') + '</svg>' : '') + '</div>';
+			+ (has ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-6 4 4 3-3 6 5" /><circle cx="16" cy="8" r="2" /></svg>' : '') + '</div>';
 	}
 
 	function renderPreview() {
@@ -791,6 +759,11 @@
 		});
 
 		var tablet = 'tablet' === device;
+		var iconShape = setting('icon_bg_shape') || 'circle';
+		var framed = 'circle-border' === iconShape;
+		var iconKey = 'none' === iconShape ? 'icon_color' : (framed ? 'icon_border_color' : 'icon_bg_color');
+		var iconVars = ';--pv-icon:' + css(effective(iconKey)) + ';--pv-icon-open:' + css(effective(iconKey + '_open')) + (framed ? ';--pv-icon-inner:#fff' : '')
+			+ ';--pv-icon-size:' + len(own('icon_size'), 'none' === iconShape ? '11px' : '16px', 0.5) + ';--pv-icon-radius:' + ('yes' === setting('icon_square') ? '0' : '50%');
 		if ('accordion' !== layout) {
 			var on = openSet[0];
 			var cells = items.map(function (it, i) {
@@ -804,7 +777,7 @@
 			}).join('');
 			var own4 = aspect ? ratio : (phone ? '4 / 3' : ('split' === layout ? '5 / 6' : '21 / 9'));
 			$canvas.html('<div class="rma-pv rma-pv--' + layout + (phone ? ' is-phone' : '') + (tablet ? ' is-tablet' : '') + '" style="--pv-gap:' + len((tablet && setting('gap_tablet')) || setting('gap'), 'split' === layout ? '28px' : '12px', 0.5) + ';--pv-rows:' + Math.ceil(items.length / 2)
-				+ ';--pv-accent:' + css(effective('accent_color')) + ';--pv-title:' + css(effective('title_color')) + ';--pv-text:' + css(effective('text_color'))
+				+ iconVars + ';--pv-accent:' + css(effective('accent_color')) + ';--pv-title:' + css(effective('title_color')) + ';--pv-text:' + css(effective('text_color'))
 				+ ';--pv-border:' + css(effective('border_color')) + ';--pv-shade:' + css(effective('overlay_color')) + ';--pv-radius:' + ('cover' === layout ? len(own('image_radius'), '0px', 0.5) : radius) + '">'
 				+ '<div class="rma-pv-media">' + imageSketch(items[on].image, own4, radius, height) + '</div>'
 				+ '<div class="rma-pv-list">' + cells + '</div></div>');
@@ -818,7 +791,7 @@
 		var itemStyle = setting('item_style') || 'lines';
 		var html = '<div class="rma-pv rma-pv--' + itemStyle + (phone ? ' is-phone' : '') + (tablet ? ' is-tablet' : '') + ('left' === pick('image_position') ? ' is-image-left' : '') + '"'
 			+ ' style="--pv-list:' + listWidth + ';--pv-gap:' + gap
-			+ ';--pv-accent:' + css(effective('accent_color')) + ';--pv-title:' + css(effective('title_color'))
+			+ iconVars + ';--pv-accent:' + css(effective('accent_color')) + ';--pv-title:' + css(effective('title_color'))
 			+ ';--pv-text:' + css(effective('text_color')) + ';--pv-border:' + css(effective('border_color'))
 			+ (setting('item_border') ? ';--pv-item-border:' + setting('item_border') : '')
 			+ (setting('item_bg') ? ';--pv-item-bg:' + setting('item_bg') : '')
@@ -877,10 +850,6 @@
 
 	// A device's own value, as saved ('' : it takes the larger device's).
 	function deviceValue($box) {
-		var $radio = $box.find('input[type="radio"]');
-		if ($radio.length) {
-			return $radio.filter(':checked').val() || '';
-		}
 		var $range = $box.find('.rma-range__num');
 		if ($range.length) {
 			return $.trim($range.val() || '');
@@ -902,15 +871,10 @@
 			var own = deviceValue($box);
 			if ('desktop' !== device) {
 				$field.find('.rma-devices__btn[data-device="' + device + '"]').toggleClass('has-value', own !== '');
-				var $radio = $box.find('input[type="radio"]');
 				var $length = $box.find('[data-rma-length]');
 				var $range = $box.find('[data-rma-range]');
 				var $select = $length.length ? $() : $box.find('select');
-				if ($radio.length) {
-					$box.find('.rma-segmented__btn').each(function () {
-						$(this).toggleClass('is-inherited', own === '' && $(this).find('input').val() === inherited);
-					});
-				} else if ($range.length) {
+				if ($range.length) {
 					// The larger device's number: as the placeholder, and where the slider stands.
 					$range.toggleClass('is-inherited', own === '').find('.rma-range__num').attr('placeholder', inherited);
 					$range.find('.rma-range__slider').val(own || inherited);
@@ -940,15 +904,15 @@
 		});
 	}
 
-	/* What an empty Font size of the title, Aspect ratio and Gap mean in each layout (frontend.css, render.php). */
+	/* What an empty Font size and Line height of the title, Ratio and Gap mean in each layout (frontend.css, render.php). */
 	var LAYOUT_DEFAULTS = {
-		cover: { title_size: ['49', '39', '27'], image_aspect: ['', '', ''] },
+		cover: { title_size: ['49', '39', '27'], title_line_height: ['1.12', '1.12', '1.12'], image_aspect: ['', '', ''] },
 		split: { title_size: ['24', '20', '20'], image_aspect: ['5/6', '5/6', '4/3'], gap: ['56px', '28px', ''] },
 		tabs: { title_size: ['18', '16', '20'], image_aspect: ['21/9', '21/9', '4/3'], gap: ['24px', '24px', ''] }
 	};
 	function syncLayoutDefaults() {
 		var set = LAYOUT_DEFAULTS[setting('layout')];
-		['title_size', 'image_aspect', 'gap'].forEach(function (key) {
+		['title_size', 'title_line_height', 'image_aspect', 'gap'].forEach(function (key) {
 			DEVICES.forEach(function (device, i) {
 				var $in = $('#rma-s-' + key + (i ? '_' + device : ''));
 				var $holder = $in.closest('[data-rma-length]');
@@ -1044,7 +1008,7 @@
 			$mode.find('.rma-color-mode__pick').prop('hidden', true);
 		}
 	});
-	// One list for several colors (Title): Default empties them all.
+	// One list for several colors (Icon, Title): Default empties them all.
 	$(document).on('change', '[data-rma-colors]', function () {
 		if ('' === this.value) {
 			$(this).data('rma-colors').forEach(function (key) {
@@ -1058,7 +1022,7 @@
 		var custom = 'custom' === this.value;
 		$mode.find('.rma-color-mode__pick').prop('hidden', !custom);
 		if (custom) {
-			// The picker opens at once, on the color the title has now.
+			// The picker opens at once, on the color the text has now.
 			$pick.find('.rma-color-pick__swatch').trigger('click');
 		} else {
 			setValue($pick, '');

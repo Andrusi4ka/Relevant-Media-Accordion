@@ -11,40 +11,7 @@
 		});
 	}
 
-	/* Sound does not go on from an item that closed (a video playing without it does, as a background). */
-	function hush(box) {
-		Array.prototype.forEach.call(box ? box.querySelectorAll('video, audio') : [], function (el) {
-			if (!el.paused && !el.muted) {
-				el.pause();
-			}
-		});
-	}
-
-	/* An item's shortcode is on the page once: beside the list, on phones inside its item.
-	   Two copies of a form or a slider would share their ids. */
-	function placeShortcodes(root) {
-		var phone = !!(MOBILE && MOBILE.matches);
-		var moved = false;
-		Array.prototype.forEach.call(root.querySelectorAll('[data-rma-slot]'), function (slot) {
-			var side = root.querySelector('.rma-media-item--shortcode[data-index="' + slot.getAttribute('data-rma-slot') + '"]');
-			var box = slot.firstElementChild || (side && side.firstElementChild);
-			var to = phone ? slot : side;
-			if (box && to && box.parentNode !== to) {
-				to.appendChild(box);
-				moved = true;
-			}
-		});
-		return moved;
-	}
-
-	function placeAll() {
-		return Array.prototype.filter.call(document.querySelectorAll('[data-rma]'), placeShortcodes).length > 0;
-	}
-
 	function setOpen(item, open) {
-		if (!open) {
-			hush(item);
-		}
 		item.classList.toggle('is-open', open);
 		var trigger = item.querySelector('.rma-trigger');
 		if (trigger) {
@@ -54,11 +21,7 @@
 
 	function showMedia(root, index) {
 		Array.prototype.forEach.call(root.querySelectorAll('.rma-media-item'), function (fig) {
-			var active = fig.getAttribute('data-index') === String(index);
-			if (!active) {
-				hush(fig);
-			}
-			fig.classList.toggle('is-active', active);
+			fig.classList.toggle('is-active', fig.getAttribute('data-index') === String(index));
 		});
 	}
 
@@ -119,7 +82,6 @@
 		if (!item || !root) {
 			return;
 		}
-		placeShortcodes(root); // an accordion added to the page later
 		var items = ownItems(root);
 		var multiple = root.getAttribute('data-multiple') === '1';
 		var collapsible = root.getAttribute('data-collapsible') === '1';
@@ -146,25 +108,6 @@
 		setOpen(item, true);
 		showMedia(root, item.getAttribute('data-index'));
 		keepInView(trigger);
-	}
-
-	// Now, before the scripts of what is in them (they come after this one), and once all is there.
-	placeAll();
-	document.addEventListener('DOMContentLoaded', placeAll);
-	if (MOBILE) {
-		var onChange = function () {
-			if (placeAll()) {
-				// Sliders and maps measure themselves again in their new place.
-				requestAnimationFrame(function () {
-					window.dispatchEvent(new Event('resize'));
-				});
-			}
-		};
-		if (MOBILE.addEventListener) {
-			MOBILE.addEventListener('change', onChange);
-		} else {
-			MOBILE.addListener(onChange);
-		}
 	}
 
 	/* With a mouse the item shows when the pointer rests on it, not when it only passes. */

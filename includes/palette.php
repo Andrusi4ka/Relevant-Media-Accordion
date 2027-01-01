@@ -92,7 +92,6 @@ function rma_tinymce_color_map() {
 	return $map;
 }
 
-/** The theme's primary color, what the accent falls back to when left empty. */
 /**
  * The colors the accordion uses when a color field is empty, as the front end
  * resolves them (frontend.css): the theme's, else the plain fallbacks.
@@ -118,6 +117,7 @@ function rma_theme_defaults() {
 	);
 }
 
+/** The theme's primary color, what the accent falls back to when left empty. */
 function rma_theme_primary() {
 	foreach ( rma_theme_colors() as $entry ) {
 		if ( 'primary-color' === $entry['key'] || 'primary' === $entry['key'] ) {

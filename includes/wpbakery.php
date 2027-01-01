@@ -11,8 +11,8 @@ add_action( 'vc_before_init', function () {
 	}
 	vc_lean_map( 'rma_saved', function () {
 		$options = array( __( '— Choose an accordion —', 'relevant-media-accordion' ) => '' );
-		foreach ( get_posts( array( 'post_type' => 'rma_accordion', 'post_status' => 'publish', 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC' ) ) as $post ) {
-			$options[ ( $post->post_title ? $post->post_title : __( '(no name)', 'relevant-media-accordion' ) ) . ' (#' . $post->ID . ')' ] = (string) $post->ID;
+		foreach ( rma_accordion_names() as $id => $name ) {
+			$options[ $name ] = (string) $id;
 		}
 		return array(
 			'name'        => __( 'Media Accordion', 'relevant-media-accordion' ),
@@ -31,7 +31,7 @@ add_action( 'vc_before_init', function () {
 				),
 				array(
 					'type'       => 'textfield',
-					'heading'    => __( 'Extra class name', 'relevant-media-accordion' ),
+					'heading'    => __( 'Extra CSS class', 'relevant-media-accordion' ),
 					'param_name' => 'class',
 				),
 			),

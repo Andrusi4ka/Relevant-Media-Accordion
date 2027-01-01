@@ -27,7 +27,7 @@ Data: post type `rma_accordion`, meta `_rma_items` (array of items) and `_rma_se
 | Icon | `icon_type`: `none`, `builtin`, `image`, or `fontawesome` (older content only) | `icon` is a key of the built-in set (includes/icons.php), `icon_image` an attachment ID (SVG works with Safe SVG). |
 | Text | `text` | Basic HTML is allowed. |
 | Button | `btn_text`, `btn_url`, `btn_new_tab` | No link: no button. |
-| Beside the list | `media_type`: `image` (default) or `shortcode` | `image` is an attachment ID; `shortcode` any shortcode, e.g. `[wp_swiper id="12"]`, run once and shown in the image's frame. |
+| Image | `image` | An attachment ID. Shown while the item is open. |
 
 ## Settings
 
@@ -49,6 +49,11 @@ Each device field (Desktop, Tablet, Mobile) has its own key: `{key}_tablet`, `{k
 | Style, Items | `show_sign` | `yes` shows plus and minus |
 | Style, Items | `accent_color`, `border_color`, `item_border`, `item_bg`, `item_bg_open` | colors |
 | Style, Items | `item_radius`, `item_gap` (+ tablet, mobile) | px |
+| Style, Icon | `icon_bg_shape` | `none` (the icon only), `circle` (with a background) or `circle-border` (with a border) |
+| Style, Icon | `icon_square` | `yes`: a square instead of the circle |
+| Style, Icon | `icon_image_fit` | an own image: `inside` the background or `fill` (the whole shape) |
+| Style, Icon | `icon_size` (+ tablet, mobile) | px, the background included; empty: follows the title's size |
+| Style, Icon | `icon_color`, `icon_color_open`, `icon_bg_color`, `icon_bg_color_open`, `icon_border_color`, `icon_border_color_open` | colors; empty: from `accent_color` |
 | Style, Title | `title_tag` | `h2` to `h5`, or `div` |
 | Style, Title | `title_size`, `title_line_height` (+ tablet, mobile) | px; a number or px |
 | Style, Title | `title_weight` | 100 to 900 |
@@ -69,7 +74,6 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 ## Behaviour
 
 - Layout Accordion: at 768 px and below the side image is hidden, and each open item shows its own image above its text.
-- A shortcode instead of the image is on the page once: beside the list, and at 768 px and below the script moves it into its item (two copies of a form or a slider would share their ids). Beside the list it fills the frame and scrolls when taller; on phones it grows. A Media Accordion inside a shortcode shows nothing, so one cannot contain itself.
 - The titles are real buttons with `aria-expanded`. Arrow keys, Home and End move between the titles.
 - The script uses one delegated listener, so the element also works in the WPBakery front-end editor.
 - The plugin depends on no theme and no page builder. The block and the WPBakery element are added only where those editors are active.
@@ -85,6 +89,14 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 - **Deleting** the plugin under Plugins (`uninstall.php`) removes its accordions with their items and settings and the update check's stored state, and tells the centre. Images stay in the media library. Deactivating removes nothing.
 
 ## Changelog
+
+### 0.9.0
+- Icon settings (Style, Icon): the icon only, with a background or with a border, as a circle or a square; its size per device and its colors, closed and open; an own image can fill the shape.
+- Title: a color on hover.
+- Removed: a shortcode instead of the image beside an item. Such an item now shows its image, if it has one.
+- Block: the alignments Wide and Full work. Several CSS classes in the block, the shortcode and the WPBakery element stay apart.
+- The WPBakery element's styles load in the page's head: no flash of unstyled content.
+- Clearer names in the settings; unused code removed.
 
 ### 0.8.0
 - Image size "Height of the list": beside the list the image is always as tall as it, whatever item is open; phones keep the aspect ratio.

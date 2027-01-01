@@ -18,8 +18,6 @@ function rma_item_defaults() {
 		'btn_url'          => '',
 		'btn_new_tab'      => '',
 		'image'            => 0,
-		'media_type'       => 'image', // image | shortcode: what shows beside the list
-		'shortcode'        => '',
 	);
 }
 
@@ -76,6 +74,18 @@ function rma_settings_defaults() {
 		'image_radius'   => '',
 		'sticky'         => 'yes',
 		'mobile_image'   => 'inside',
+		'icon_bg_shape'         => 'circle',
+		'icon_square'           => '',
+		'icon_image_fit'        => 'inside',
+		'icon_size'             => '',
+		'icon_size_tablet'      => '',
+		'icon_size_mobile'      => '',
+		'icon_color'            => '',
+		'icon_color_open'       => '',
+		'icon_bg_color'         => '',
+		'icon_bg_color_open'    => '',
+		'icon_border_color'      => '',
+		'icon_border_color_open' => '',
 		'title_color'       => '',
 		'title_color_hover' => '',
 		'title_size'        => '',
@@ -208,6 +218,33 @@ function rma_setting_ranges() {
 	);
 }
 
+/** Settings that are a length in pixels only. Tablet and mobile as their desktop, here and below. */
+function rma_px_keys() {
+	return array( 'image_radius', 'title_size', 'text_size', 'item_radius', 'item_gap', 'icon_size' );
+}
+
+/** Settings whose value is a length: a number and its unit. */
+function rma_length_keys() {
+	return array_merge( rma_px_keys(), array( 'gap', 'image_height' ) );
+}
+
+/** The devices a setting has: desktop, and each whose key ({key}_tablet, {key}_mobile) is a setting. */
+function rma_setting_devices( $key ) {
+	$defaults = rma_settings_defaults();
+	$devices  = array( 'desktop' => $key );
+	foreach ( array( 'tablet', 'mobile' ) as $device ) {
+		if ( array_key_exists( $key . '_' . $device, $defaults ) ) {
+			$devices[ $device ] = $key . '_' . $device;
+		}
+	}
+	return $devices;
+}
+
+/** CSS classes typed in a field, separated by spaces, each made safe. */
+function rma_css_classes( $value ) {
+	return implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', trim( (string) $value ) ) ), 'strlen' ) );
+}
+
 /** Allowed values of the choice settings; the first one is the fallback. */
 function rma_setting_choices() {
 	return array(
@@ -224,7 +261,9 @@ function rma_setting_choices() {
 		'closed_show'         => array( 'title', 'text' ),
 		'image_position_tablet' => array( '', 'right', 'left' ),
 		'image_fit'      => array( 'cover', 'contain' ),
-		'image_frame'    => array( 'aspect', 'custom', 'list' ), // list: as tall as the list (Accordion; phones: the aspect ratio),
+		'image_frame'    => array( 'aspect', 'custom', 'list' ), // list: as tall as the list (Accordion; phones: the aspect ratio)
+		'icon_bg_shape'  => array( 'circle', 'circle-border', 'none' ),
+		'icon_image_fit' => array( 'inside', 'fill' ),
 		'item_style'     => array( 'lines', 'cards', 'bordered', 'minimal', 'none' ),
 		'title_weight'   => array_map( 'strval', array_keys( rma_font_weights() ) ),
 		'text_weight'    => array_map( 'strval', array_keys( rma_font_weights() ) ),
@@ -249,35 +288,35 @@ function rma_sanitize_settings( $input ) {
 	if ( ! isset( $input['image_aspect'] ) && isset( $input['image_ratio'] ) && preg_match( '/^(\d+)-(\d+)$/', (string) $input['image_ratio'], $m ) && '4-3' !== $input['image_ratio'] ) {
 		$input['image_aspect'] = $m[1] . '/' . $m[2];
 	}
+	$choices = rma_setting_choices();
+	$ranges  = rma_setting_ranges();
 	foreach ( rma_settings_defaults() as $key => $default ) {
+		$base  = preg_replace( '/_(?:tablet|mobile)$/', '', $key );
 		$value = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : null;
-		if ( in_array( $key, array( 'open_first', 'multiple', 'collapsible', 'sticky', 'show_sign' ), true ) ) {
+		if ( in_array( $key, array( 'open_first', 'multiple', 'collapsible', 'sticky', 'show_sign', 'icon_square' ), true ) ) {
 			// A checkbox: absent from a saved form means off. Defaults apply only when the key is missing entirely.
 			$out[ $key ] = null === $value ? $default : ( in_array( $value, array( 'yes', '1', 'on', 'true' ), true ) ? 'yes' : '' );
 			continue;
 		}
-		$choices = rma_setting_choices();
 		if ( isset( $choices[ $key ] ) ) {
 			$out[ $key ] = in_array( $value, $choices[ $key ], true ) ? $value : $default;
 			continue;
 		}
-		$ranges = rma_setting_ranges();
-		$base   = preg_replace( '/_(?:tablet|mobile)$/', '', $key );
 		if ( isset( $ranges[ $base ] ) ) {
 			$out[ $key ] = is_numeric( $value ) ? (string) min( $ranges[ $base ][1], max( $ranges[ $base ][0], (int) round( (float) $value ) ) ) : $default;
 			continue;
 		}
-		if ( in_array( $key, array( 'image_aspect', 'image_aspect_tablet', 'image_aspect_mobile' ), true ) ) {
+		if ( 'image_aspect' === $base ) {
 			$out[ $key ] = rma_css_aspect( (string) $value );
 			continue;
 		}
 		// Line height: a number (1.3) or pixels (28px).
-		if ( in_array( $key, array( 'title_line_height', 'title_line_height_tablet', 'title_line_height_mobile', 'text_line_height', 'text_line_height_tablet', 'text_line_height_mobile' ), true ) ) {
+		if ( in_array( $base, array( 'title_line_height', 'text_line_height' ), true ) ) {
 			$out[ $key ] = preg_match( '/^(\d+(?:\.\d+)?)(px)?$/', str_replace( ',', '.', (string) $value ), $m ) && (float) $m[1] > 0 ? ( $m[1] + 0 ) . ( isset( $m[2] ) ? $m[2] : '' ) : '';
 			continue;
 		}
-		// The corner radius and the title's size: pixels only ("12" or "12px").
-		if ( in_array( $key, array( 'image_radius', 'image_radius_tablet', 'image_radius_mobile', 'title_size', 'title_size_tablet', 'title_size_mobile', 'text_size', 'text_size_tablet', 'text_size_mobile', 'item_radius', 'item_radius_tablet', 'item_radius_mobile', 'item_gap', 'item_gap_tablet', 'item_gap_mobile' ), true ) ) {
+		// Pixels only ("12" or "12px").
+		if ( in_array( $base, rma_px_keys(), true ) ) {
 			$out[ $key ] = preg_match( '/^(\d+(?:\.\d+)?)(px)?$/', (string) $value, $m ) ? ( $m[1] + 0 ) . 'px' : '';
 			continue;
 		}
@@ -285,15 +324,15 @@ function rma_sanitize_settings( $input ) {
 			$out[ $key ] = absint( $value ) ? (string) absint( $value ) : '';
 			continue;
 		}
-		if ( substr( $key, -6 ) === '_color' || substr( $key, -12 ) === '_color_hover' || in_array( $key, array( 'item_border', 'item_bg', 'item_bg_open' ), true ) ) {
+		if ( substr( $key, -6 ) === '_color' || substr( $key, -12 ) === '_color_hover' || substr( $key, -11 ) === '_color_open' || in_array( $key, array( 'item_border', 'item_bg', 'item_bg_open' ), true ) ) {
 			$out[ $key ] = rma_css_color( (string) $value );
 			continue;
 		}
-		if ( in_array( $key, array( 'gap', 'gap_tablet', 'image_height', 'image_height_tablet', 'image_height_mobile' ), true ) ) {
+		if ( in_array( $base, rma_length_keys(), true ) ) {
 			$out[ $key ] = rma_css_length( (string) $value );
 			continue;
 		}
-		$out[ $key ] = null === $value ? $default : implode( ' ', array_map( 'sanitize_html_class', preg_split( '/\s+/', $value ) ) );
+		$out[ $key ] = null === $value ? $default : rma_css_classes( $value );
 	}
 	return $out;
 }
@@ -319,11 +358,9 @@ function rma_sanitize_items( $input ) {
 			'btn_url'          => esc_url_raw( trim( (string) $raw['btn_url'] ) ),
 			'btn_new_tab'      => ! empty( $raw['btn_new_tab'] ) ? '1' : '',
 			'image'            => absint( $raw['image'] ),
-			'media_type'       => 'shortcode' === $raw['media_type'] ? 'shortcode' : 'image',
-			'shortcode'        => is_scalar( $raw['shortcode'] ) ? trim( wp_kses_post( (string) $raw['shortcode'] ) ) : '',
 		);
 		// An entirely empty row (a new item left unfilled) is dropped.
-		if ( '' === trim( wp_strip_all_tags( $item['title'] ) ) && '' === trim( wp_strip_all_tags( $item['text'] ) ) && ! $item['image'] && '' === $item['shortcode'] ) {
+		if ( '' === trim( wp_strip_all_tags( $item['title'] ) ) && '' === trim( wp_strip_all_tags( $item['text'] ) ) && ! $item['image'] ) {
 			continue;
 		}
 		$items[] = $item;
@@ -356,4 +393,13 @@ function rma_get_saved( $id ) {
 		'items'    => is_array( $items ) ? $items : array(),
 		'settings' => rma_sanitize_settings( is_array( $settings ) ? $settings : array() ),
 	);
+}
+
+/** The published accordions to choose from in the editors: id => name. */
+function rma_accordion_names() {
+	$names = array();
+	foreach ( get_posts( array( 'post_type' => 'rma_accordion', 'post_status' => 'publish', 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC' ) ) as $post ) {
+		$names[ $post->ID ] = ( $post->post_title ? $post->post_title : __( '(no name)', 'relevant-media-accordion' ) ) . ' (#' . $post->ID . ')';
+	}
+	return $names;
 }

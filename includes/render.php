@@ -8,7 +8,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-function rma_shortcode( $atts, $content = '', $tag = 'rel_media_accordion' ) {
+function rma_shortcode( $atts ) {
 	$atts = is_array( $atts ) ? $atts : array();
 
 	if ( ! empty( $atts['id'] ) && is_scalar( $atts['id'] ) ) {
@@ -18,7 +18,7 @@ function rma_shortcode( $atts, $content = '', $tag = 'rel_media_accordion' ) {
 		}
 		$settings = $saved['settings'];
 		if ( ! empty( $atts['class'] ) && is_scalar( $atts['class'] ) ) {
-			$settings['el_class'] = trim( $settings['el_class'] . ' ' . sanitize_html_class( $atts['class'] ) );
+			$settings['el_class'] = trim( $settings['el_class'] . ' ' . rma_css_classes( $atts['class'] ) );
 		}
 		return rma_render_accordion( $saved['items'], $settings, array( 'el_id' => isset( $atts['el_id'] ) ? (string) $atts['el_id'] : '' ) );
 	}
@@ -40,23 +40,6 @@ function rma_button_label( $text, $icon, $side ) {
 	}
 	$text = '<span>' . esc_html( $text ) . '</span>';
 	return 'left' === $side ? $icon . $text : $text . $icon;
-}
-
-/**
- * What an item's shortcode shows, '' when the item has an image instead. While it runs, accordions
- * in it show nothing (rma_render_accordion): one inside itself would never end.
- */
-function rma_item_shortcode( $item ) {
-	global $rma_in_shortcode;
-	if ( 'shortcode' !== $item['media_type'] || '' === trim( $item['shortcode'] ) ) {
-		return '';
-	}
-	$rma_in_shortcode = true;
-	try {
-		return trim( do_shortcode( wp_kses_post( $item['shortcode'] ) ) );
-	} finally {
-		$rma_in_shortcode = false;
-	}
 }
 
 /** The start of an item's text for its closed state: plain, in one run (paragraphs and list items a space apart). */
@@ -92,8 +75,7 @@ function rma_layout_item( $layout, $item, $body, $icon, $title_tag, $i, $count, 
 }
 
 function rma_render_accordion( $items, $settings, $extra = array() ) {
-	global $rma_in_shortcode;
-	if ( ! $items || $rma_in_shortcode ) {
+	if ( ! $items ) {
 		return '';
 	}
 	$s     = wp_parse_args( $settings, rma_settings_defaults() );
@@ -129,7 +111,6 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 		'list' === $s['image_frame'] ? 'rma--frame-list' : '',
 		'rma--items-' . $s['item_style'],
 		'yes' === $s['show_sign'] ? '' : 'rma--no-sign',
-		'rma--mobile-' . $s['mobile_image'],
 	);
 	if ( $layout ) {
 		// Not the accordion's sides, item style, signs and phone images.
@@ -142,6 +123,19 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 	} elseif ( 'yes' === $s['sticky'] ) {
 		$classes[] = 'rma--sticky';
 	}
+	$icon_none   = 'none' === $s['icon_bg_shape'];
+	$icon_border = 'circle-border' === $s['icon_bg_shape'];
+	if ( $icon_none ) {
+		$classes[] = 'rma--icon-none';
+	} elseif ( 'yes' === $s['icon_square'] ) {
+		$classes[] = 'rma--icon-square';
+	}
+	if ( $icon_border ) {
+		$classes[] = 'rma--icon-border';
+	}
+	if ( 'fill' === $s['icon_image_fit'] && ! $icon_none ) {
+		$classes[] = 'rma--icon-fill';
+	}
 	if ( '' !== $s['el_class'] ) {
 		$classes[] = $s['el_class'];
 	}
@@ -149,68 +143,76 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 		$classes[] = vc_shortcode_custom_css_class( $extra['css'], ' ' );
 	}
 
-	$vars = array( '--rma-list' => (int) $s['list_width'] . '%' );
-	if ( '' !== $s['list_width_tablet'] ) {
-		$vars['--rma-list-t'] = (int) $s['list_width_tablet'] . '%';
-	}
-	foreach ( array( 'image_height' => '--rma-height', 'image_height_tablet' => '--rma-height-t', 'image_height_mobile' => '--rma-height-m' ) as $key => $var ) {
-		if ( 'custom' === $s['image_frame'] && '' !== $s[ $key ] ) {
-			$vars[ $var ] = $s[ $key ];
+	// The settings as CSS variables; tablet (-t) and mobile (-m) have their own, frontend.css takes the larger device's when unset.
+	$vars = array();
+	$add  = function ( $map ) use ( &$vars, $s ) {
+		$suffix = array( 'desktop' => '', 'tablet' => '-t', 'mobile' => '-m' );
+		foreach ( $map as $setting => $var ) {
+			foreach ( rma_setting_devices( $setting ) as $device => $key ) {
+				if ( '' !== $s[ $key ] ) {
+					$vars[ $var . $suffix[ $device ] ] = $s[ $key ];
+				}
+			}
 		}
+	};
+	$add( array(
+		'image_object_position' => '--rma-object-position',
+		'image_radius'          => '--rma-radius',
+		'gap'                   => '--rma-gap',
+		'title_size'            => '--rma-title-size',
+		'title_line_height'     => '--rma-title-lh',
+		'title_weight'          => '--rma-title-weight',
+		'title_color'           => '--rma-title',
+		'title_color_hover'     => '--rma-title-hover',
+		'text_weight'           => '--rma-text-weight',
+		'text_color'            => '--rma-text',
+		'accent_color'          => '--rma-accent',
+		'border_color'          => '--rma-border',
+		'item_border'           => '--rma-item-border',
+		'item_bg'               => '--rma-item-bg',
+		'item_bg_open'          => '--rma-item-bg-open',
+		'item_radius'           => '--rma-item-radius',
+		'item_gap'              => '--rma-item-gap',
+		'icon_size'             => '--rma-icon-size',
+		'icon_color'            => '--rma-icon-color',
+		'icon_color_open'       => '--rma-icon-color-open',
+		'button_color'            => '--rma-btn',
+		'button_color_hover'      => '--rma-btn-hover',
+		'button_text_color'       => '--rma-btn-text',
+		'button_text_color_hover' => '--rma-btn-text-hover',
+	) );
+	// The colors of a background or a frame only where there is one.
+	if ( $icon_border ) {
+		$add( array( 'icon_border_color' => '--rma-icon-border', 'icon_border_color_open' => '--rma-icon-border-open' ) );
+	} elseif ( ! $icon_none ) {
+		$add( array( 'icon_bg_color' => '--rma-icon-bg', 'icon_bg_color_open' => '--rma-icon-bg-open' ) );
 	}
-	if ( '' !== $s['image_aspect'] ) {
-		$vars['--rma-aspect'] = str_replace( '/', ' / ', $s['image_aspect'] );
+	if ( 'custom' === $s['image_frame'] ) {
+		$add( array( 'image_height' => '--rma-height' ) );
 	}
-	if ( '' !== $s['image_object_position'] ) {
-		$vars['--rma-object-position'] = $s['image_object_position'];
+	if ( 'custom' === $s['text_size_mode'] ) {
+		$add( array( 'text_size' => '--rma-text-size', 'text_line_height' => '--rma-text-lh' ) );
 	}
-	// Tablet (-t) and mobile (-m) values of the image (frontend.css takes the larger device's when unset).
-	foreach ( array( 'tablet' => 't', 'mobile' => 'm' ) as $device => $suffix ) {
-		if ( '' !== $s[ 'image_aspect_' . $device ] ) {
-			$vars[ '--rma-aspect-' . $suffix ] = str_replace( '/', ' / ', $s[ 'image_aspect_' . $device ] );
-		}
-		if ( '' !== $s[ 'image_object_position_' . $device ] ) {
-			$vars[ '--rma-object-position-' . $suffix ] = $s[ 'image_object_position_' . $device ];
-		}
-		if ( '' !== $s[ 'image_radius_' . $device ] ) {
-			$vars[ '--rma-radius-' . $suffix ] = $s[ 'image_radius_' . $device ];
-		}
+	$closed_text = ! $layout && 'text' === $s['closed_show'];
+	if ( $closed_text ) {
+		$add( array( 'closed_lines' => '--rma-lines' ) );
 	}
-	foreach ( array( 'title_size' => '--rma-title-size', 'title_size_tablet' => '--rma-title-size-t', 'title_size_mobile' => '--rma-title-size-m', 'title_weight' => '--rma-title-weight', 'title_line_height' => '--rma-title-lh', 'title_line_height_tablet' => '--rma-title-lh-t', 'title_line_height_mobile' => '--rma-title-lh-m' ) as $key => $var ) {
+	foreach ( array( 'image_aspect' => '--rma-aspect', 'image_aspect_tablet' => '--rma-aspect-t', 'image_aspect_mobile' => '--rma-aspect-m' ) as $key => $var ) {
 		if ( '' !== $s[ $key ] ) {
-			$vars[ $var ] = $s[ $key ];
+			$vars[ $var ] = str_replace( '/', ' / ', $s[ $key ] );
 		}
 	}
-	// The text: its font (the theme's title or secondary one), weight, and with Font size Custom its size and line height.
+	// The text's font: the theme's title or secondary one.
 	$fonts = array( 'title' => 'var(--wd-title-font, inherit)', 'secondary' => 'var(--wd-alternative-font, inherit)' );
 	if ( isset( $fonts[ $s['text_font'] ] ) ) {
 		$vars['--rma-text-font'] = $fonts[ $s['text_font'] ];
 	}
-	if ( '' !== $s['text_weight'] ) {
-		$vars['--rma-text-weight'] = $s['text_weight'];
-	}
-	if ( 'custom' === $s['text_size_mode'] ) {
-		foreach ( array( 'text_size' => '--rma-text-size', 'text_size_tablet' => '--rma-text-size-t', 'text_size_mobile' => '--rma-text-size-m', 'text_line_height' => '--rma-text-lh', 'text_line_height_tablet' => '--rma-text-lh-t', 'text_line_height_mobile' => '--rma-text-lh-m' ) as $key => $var ) {
-			if ( '' !== $s[ $key ] ) {
-				$vars[ $var ] = $s[ $key ];
-			}
+	if ( ! $layout ) {
+		$vars['--rma-list'] = (int) $s['list_width'] . '%';
+		if ( '' !== $s['list_width_tablet'] ) {
+			$vars['--rma-list-t'] = (int) $s['list_width_tablet'] . '%';
 		}
-	}
-	foreach ( array( 'item_border' => '--rma-item-border', 'item_bg' => '--rma-item-bg', 'item_bg_open' => '--rma-item-bg-open', 'item_radius' => '--rma-item-radius', 'item_radius_tablet' => '--rma-item-radius-t', 'item_radius_mobile' => '--rma-item-radius-m', 'item_gap' => '--rma-item-gap', 'item_gap_tablet' => '--rma-item-gap-t', 'item_gap_mobile' => '--rma-item-gap-m' ) as $key => $var ) {
-		if ( '' !== $s[ $key ] ) {
-			$vars[ $var ] = $s[ $key ];
-		}
-	}
-	if ( '' !== $s['gap_tablet'] ) {
-		$vars['--rma-gap-t'] = $s['gap_tablet'];
-	}
-	foreach ( array( 'gap' => '--rma-gap', 'image_radius' => '--rma-radius', 'title_color' => '--rma-title', 'title_color_hover' => '--rma-title-hover', 'text_color' => '--rma-text', 'accent_color' => '--rma-accent', 'border_color' => '--rma-border' ) as $key => $var ) {
-		if ( '' !== $s[ $key ] ) {
-			$vars[ $var ] = $s[ $key ];
-		}
-	}
-	if ( $layout ) {
-		unset( $vars['--rma-list'], $vars['--rma-list-t'] );
+	} else {
 		$count = count( $items );
 		if ( 'cover' === $layout ) {
 			$vars['--rma-n']     = $count;
@@ -234,20 +236,12 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 			}
 		}
 	}
-	$closed_text = ! $layout && 'text' === $s['closed_show'];
-	if ( $closed_text ) {
-		foreach ( array( 'closed_lines' => '--rma-lines', 'closed_lines_tablet' => '--rma-lines-t', 'closed_lines_mobile' => '--rma-lines-m' ) as $key => $var ) {
-			if ( '' !== $s[ $key ] ) {
-				$vars[ $var ] = $s[ $key ];
-			}
-		}
-	}
 	$style = '';
 	foreach ( $vars as $var => $val ) {
 		$style .= $var . ':' . $val . ';';
 	}
 
-	// The button, as Relevant Slider's: style, shape and size classes, its icon, its colors as variables.
+	// The button, as Relevant Slider's: style, shape and size classes, its icon.
 	$btn_class = 'rma-btn rma-btn--' . $s['button_style'];
 	if ( 'link' !== $s['button_style'] && 'rectangle' !== $s['button_shape'] ) {
 		$btn_class .= ' rma-btn--' . $s['button_shape'];
@@ -261,12 +255,6 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 	} elseif ( 'image' === $s['button_icon_type'] && $s['button_icon_image'] ) {
 		$btn_icon = wp_get_attachment_image( absint( $s['button_icon_image'] ), 'thumbnail', false, array( 'class' => 'rma-btn__icon rma-btn__icon--image', 'alt' => '', 'loading' => 'lazy' ) );
 	}
-	foreach ( array( 'button_color' => '--rma-btn', 'button_color_hover' => '--rma-btn-hover', 'button_text_color' => '--rma-btn-text', 'button_text_color_hover' => '--rma-btn-text-hover' ) as $key => $var ) {
-		if ( '' !== $s[ $key ] ) {
-			$style .= $var . ':' . $s[ $key ] . ';';
-		}
-	}
-
 	// Items saved before a field was added get its default.
 	$items = array_map( function ( $item ) {
 		return wp_parse_args( $item, rma_item_defaults() );
@@ -274,8 +262,6 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 
 	$list  = '';
 	$media = '';
-	// The images only repeat the text for the eye; a shortcode (a form, a slider) is for everyone.
-	$has_shortcode = in_array( 'shortcode', wp_list_pluck( $items, 'media_type' ), true );
 	foreach ( $items as $i => $item ) {
 		$is_open  = $open_first && 0 === $i;
 		$image_id = absint( $item['image'] );
@@ -287,7 +273,9 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 		if ( 'builtin' === $item['icon_type'] ) {
 			$icon = rma_icon_svg( $item['icon'] );
 		} elseif ( 'image' === $item['icon_type'] && $item['icon_image'] ) {
-			$icon = wp_get_attachment_image( absint( $item['icon_image'] ), 'thumbnail', false, array( 'alt' => '', 'loading' => 'lazy' ) );
+			// Medium: the whole image (a thumbnail is cropped). Sizes: the largest the icon has, for the sharp file of the srcset.
+			$icon_px = max( 64, (float) $s['icon_size'], (float) $s['icon_size_tablet'], (float) $s['icon_size_mobile'] );
+			$icon    = wp_get_attachment_image( absint( $item['icon_image'] ), 'medium', false, array( 'alt' => '', 'loading' => 'lazy', 'sizes' => $icon_px . 'px' ) );
 		} elseif ( 'fontawesome' === $item['icon_type'] && '' !== $item['icon_fontawesome'] ) {
 			if ( function_exists( 'vc_icon_element_fonts_enqueue' ) ) {
 				vc_icon_element_fonts_enqueue( 'fontawesome' );
@@ -306,17 +294,11 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 				. ( $item['btn_new_tab'] ? ' target="_blank" rel="noopener"' : '' )
 				. '>' . rma_button_label( $label, $btn_icon, $s['button_icon_side'] ) . '</a></p>';
 		}
-		$shortcode    = rma_item_shortcode( $item );
 		if ( $layout ) {
 			$list .= rma_layout_item( $layout, $item, $body, $icon, $title_tag, $i, count( $items ), $t_id, $p_id );
 		}
 		$inline_image = '';
-		if ( 'shortcode' === $item['media_type'] ) {
-			// Printed once, beside the list; on phones frontend.js moves it here.
-			if ( '' !== $shortcode && 'hide' !== $s['mobile_image'] ) {
-				$inline_image = '<div class="rma-inline-media rma-inline-media--shortcode" data-rma-slot="' . $i . '"></div>';
-			}
-		} elseif ( $image_id && 'hide' !== $s['mobile_image'] ) {
+		if ( $image_id && 'hide' !== $s['mobile_image'] ) {
 			$inline_image = '<figure class="rma-inline-media">' . wp_get_attachment_image( $image_id, $image_size, false, array( 'loading' => 'lazy', 'sizes' => '100vw' ) ) . '</figure>';
 		}
 
@@ -336,14 +318,8 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 			. ( '' !== $teaser ? '</div>' : '' )
 			. '</div>' );
 
-		// The side image (or shortcode) of this item; the first one shows while nothing is open.
-		if ( '' !== $shortcode ) {
-			$media .= '<div class="rma-media-item rma-media-item--shortcode' . ( 0 === $i ? ' is-active' : '' ) . '" data-index="' . $i . '">'
-				. '<div class="rma-shortcode">' . $shortcode . '</div></div>';
-			continue;
-		}
-		$image_id = 'shortcode' === $item['media_type'] ? 0 : $image_id;
-		$media   .= '<figure class="rma-media-item' . ( 0 === $i ? ' is-active' : '' ) . '" data-index="' . $i . '"' . ( $has_shortcode ? ' aria-hidden="true"' : '' ) . '>'
+		// The side image of this item; the first one shows while nothing is open.
+		$media .= '<figure class="rma-media-item' . ( 0 === $i ? ' is-active' : '' ) . '" data-index="' . $i . '">'
 			. ( $image_id ? wp_get_attachment_image( $image_id, $image_size, false, array( 'loading' => 0 === $i ? 'eager' : 'lazy', 'sizes' => $sizes ) ) : '<span class="rma-media-empty"></span>' )
 			. '</figure>';
 	}
@@ -354,6 +330,6 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 		. ( $layout ? ' data-rma-layout="' . esc_attr( $layout ) . '" data-switch="' . esc_attr( $s['switch_on'] ) . '"' : '' )
 		. ' data-rma data-multiple="' . ( 'yes' === $s['multiple'] ? '1' : '0' ) . '" data-collapsible="' . ( 'yes' === $s['collapsible'] ? '1' : '0' ) . '">'
 		. '<div class="rma-list">' . $list . '</div>'
-		. '<div class="rma-media"' . ( $has_shortcode ? '' : ' aria-hidden="true"' ) . '><div class="rma-media-frame">' . $media . '</div></div>'
+		. '<div class="rma-media" aria-hidden="true"><div class="rma-media-frame">' . $media . '</div></div>'
 		. '</div>';
 }

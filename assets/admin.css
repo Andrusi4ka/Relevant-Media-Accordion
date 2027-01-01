@@ -147,7 +147,6 @@
 	background: var(--rma-card);
 }
 .rma-row-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.rma-row-thumb .dashicons { width: 100%; height: 100%; color: var(--rma-muted); font-size: 20px; line-height: 33px; text-align: center; }
 .rma-row-title {
 	flex: 1 1 auto;
 	min-width: 0;
@@ -232,9 +231,7 @@
 .rma-icon-choice input:checked + span { border-color: var(--rma-accent); background: var(--rma-accent); color: #fff; }
 .rma-icon-choice input:focus-visible + span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--rma-accent); }
 [data-rma-icon-panel] { margin-top: 10px; }
-[data-rma-icon-panel][hidden],
-[data-rma-media-panel][hidden] { display: none; }
-[data-rma-media-panel] textarea { display: block; resize: vertical; }
+[data-rma-icon-panel][hidden] { display: none; }
 
 /* Media pickers */
 .rma-media-preview {
@@ -271,7 +268,7 @@
 
 .rma-settings {
 	display: grid;
-	grid-template-columns: minmax(180px, 240px) minmax(0, 560px);
+	grid-template-columns: minmax(180px, 240px) minmax(0, 560px) minmax(300px, 1fr);
 	gap: 16px;
 	align-items: start;
 }
@@ -319,10 +316,6 @@
 }
 .rma-page[hidden] { display: none; }
 .rma-page > legend { padding: 0 6px; font-weight: 600; }
-.rma-page-note { margin-top: 12px; }
-
-.rma-field--color .wp-picker-container { display: block; }
-.rma-field--color .wp-picker-container .wp-color-result.button { margin: 0; }
 
 /* ---------- Shortcode box ---------- */
 
@@ -336,6 +329,9 @@
 .rma-copy .button { display: inline-flex; align-items: center; gap: 4px; }
 .rma-copy .button .dashicons { width: 16px; height: 16px; font-size: 16px; }
 
+@media (max-width: 1600px) {
+	.rma-settings { grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); }
+}
 @media (max-width: 1280px) {
 	.rma-fields { grid-template-columns: minmax(0, 1fr); }
 	.rma-col--image { position: static; max-width: 360px; }
@@ -349,9 +345,9 @@
 }
 .rma-items-intro { margin: 0 0 10px; }
 
-/* ---------- Color fields (as Relevant Slider's): a swatch over a checkerboard, its value beside it ---------- */
+/* ---------- Color fields (as Relevant Slider's): a swatch over a checkerboard ---------- */
 
-.rma-color-pick { display: inline-flex; align-items: center; gap: 10px; vertical-align: middle; }
+.rma-color-pick { display: inline-flex; vertical-align: middle; }
 .rma-color-pick__swatch {
 	display: block;
 	width: 64px;
@@ -378,7 +374,7 @@
 	border-radius: 2px;
 	background: repeating-conic-gradient(#dcdcde 0% 25%, #fff 0% 50%) 0 0 / 10px 10px;
 }
-/* Following the theme: white, struck through. */
+/* No known color: white, struck through. */
 .rma-color-pick.is-unknown .rma-color-pick__chip { background: #fff; }
 .rma-color-pick.is-unknown .rma-color-pick__chip::after {
 	content: "";
@@ -391,8 +387,6 @@
 	background: #d63638;
 	transform: rotate(-31deg);
 }
-.rma-color-pick__text { color: var(--rma-muted); font-size: 12px; font-family: Consolas, Monaco, monospace; }
-.rma-color-pick.is-theme .rma-color-pick__text { font-style: italic; }
 
 /* Pickr's window (classic theme), in the body. */
 .pcr-app.rma-pcr { z-index: 100060; }
@@ -442,8 +436,7 @@
 
 /* ---------- Editors in the items ---------- */
 
-.rma-field .wp-editor-container { background: #fff; }
-.rma-field .wp-editor-container { border-color: #dcdcde; }
+.rma-field .wp-editor-container { border-color: #dcdcde; background: #fff; }
 .rma-field .mce-toolbar-grp { background: #fff; border-bottom-color: #f0f0f1; }
 .rma-field .wp-editor-tabs { float: right; }
 .rma-field .quicktags-toolbar { background: #f6f7f7; }
@@ -452,10 +445,9 @@
 .rma-field .html-active .switch-html,
 .rma-field .tmce-active .switch-tmce { background: #fff; border-bottom-color: #fff; }
 
-/* ---------- Button page ---------- */
+/* ---------- Fields of the settings ---------- */
 
 .rma-field[hidden] { display: none; }
-.rma-page-intro { margin: 0 0 8px; }
 .rma-field-group--even > .rma-field + .rma-field { flex-grow: 1; }
 
 /* Tiles: a picture of each choice (as Relevant Slider's), the chosen one framed in the accent. */
@@ -477,9 +469,6 @@
 .rma-tile input:focus-visible + .rma-tile__box { outline: 2px solid var(--rma-accent); outline-offset: 2px; }
 .rma-icon-grid--button { margin-top: 0; }
 .rma-icon-grid--button .rma-tile__icon { width: 20px; height: 20px; }
-
-/* Button page: the swatch alone, no value text. */
-.rma-color-pick[data-rma-key^="button_"] .rma-color-pick__text { display: none; }
 
 /* Hint: a small "?", its text in a dark bubble on hover or focus. */
 .rma-tip {
@@ -532,14 +521,6 @@
 .rma-field--switch > .rma-tip { margin-left: 8px; }
 
 /* ---------- Layout preview: beside the settings ---------- */
-.rma-settings { grid-template-columns: minmax(180px, 240px) minmax(0, 560px) minmax(300px, 1fr); }
-@media (max-width: 1600px) {
-	.rma-settings { grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); }
-	.rma-preview { grid-column: 1 / -1; }
-}
-@media (max-width: 782px) {
-	.rma-settings { grid-template-columns: minmax(0, 1fr); }
-}
 .rma-preview {
 	position: sticky;
 	top: 46px;
@@ -591,8 +572,8 @@
 	background: none;
 	cursor: pointer;
 }
-.rma-pv-icon { flex: none; width: 16px; height: 16px; border-radius: 50%; background: color-mix(in srgb, var(--pv-accent) 16%, transparent); }
-.rma-pv-item.is-open .rma-pv-icon { background: var(--pv-accent); }
+.rma-pv-icon { flex: none; width: var(--pv-icon-size, 16px); height: var(--pv-icon-size, 16px); border-radius: var(--pv-icon-radius, 50%); box-sizing: border-box; border: 1.5px solid var(--pv-icon); background: var(--pv-icon-inner, var(--pv-icon)); background-clip: padding-box; }
+.rma-pv-item.is-open .rma-pv-icon { border-color: var(--pv-icon-open); background-color: var(--pv-icon-inner, var(--pv-icon-open)); }
 .rma-pv-line { display: block; height: 5px; border-radius: 3px; }
 .rma-pv-line--title { height: 7px; background: var(--pv-title); opacity: .5; }
 .rma-pv-item.is-open .rma-pv-line--title { opacity: .9; }
@@ -605,7 +586,7 @@
 .rma-pv-sign::after { transform: rotate(90deg); }
 .rma-pv-item.is-open .rma-pv-sign::after { display: none; }
 .rma-pv-body { padding: 0 0 11px; }
-.rma-pv-item.has-icon .rma-pv-body { padding-left: 24px; }
+.rma-pv-item.has-icon .rma-pv-body { padding-left: calc(var(--pv-icon-size, 16px) + 8px); }
 .rma-pv.is-phone .rma-pv-item.has-icon .rma-pv-body { padding-left: 0; }
 .rma-pv-body > .rma-pv-image { margin-bottom: 8px; }
 
@@ -617,9 +598,8 @@
 	background: #dfe4e8;
 	color: #a7b0b8;
 }
-.rma-pv-image.is-fill { height: 100%; min-height: 150px; }
 .rma-pv-media { align-self: stretch; }
-.rma-pv-media .rma-pv-image:not(.is-fill) { position: sticky; top: 0; }
+.rma-pv-media .rma-pv-image { position: sticky; top: 0; }
 .rma-pv-image.is-empty { background: repeating-linear-gradient(-45deg, #f0f0f1 0 6px, #fafafa 6px 12px); outline: 1px dashed #c3c4c7; outline-offset: -1px; }
 .rma-pv-image svg { width: 26%; max-width: 48px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -646,12 +626,12 @@
 .rma-pv-btn--bordered { border-width: 1.5px; background: transparent; }
 .rma-pv-btn--link { height: auto; padding: 0 0 3px; border-bottom-width: 1.5px; background: transparent; }
 @media (max-width: 1600px) {
-	.rma-preview { position: static; }
+	.rma-preview { position: static; grid-column: 1 / -1; }
 	.rma-preview__stage { max-width: 760px; }
 }
 
 /* ---------- A value per device (as Relevant Slider's) ---------- */
-.rma-field__head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.rma-field__head { gap: 8px; }
 .rma-field__head .rma-label { margin: 0; font-weight: 500; }
 .rma-devices { display: inline-flex; gap: 2px; margin-left: auto; }
 .rma-devices__btn {
@@ -684,8 +664,6 @@
 	background: #00a32a;
 }
 .rma-device-value[hidden] { display: none; }
-/* Inherit chosen: the desktop's choice, dashed. */
-.rma-segmented__btn.is-inherited span { outline: 1px dashed #2271b1; outline-offset: -3px; color: #2271b1; }
 .rma-pv.is-tablet { max-width: 72%; margin: 0 auto; }
 
 /* A length: the number and its unit, two boxes side by side. */
@@ -721,8 +699,6 @@
 #rma-settings select,
 #rma-embed input[type="text"],
 #rma-embed .button { border-radius: 6px; }
-/* The device buttons do not make their label's line taller: fields side by side stay level. */
-.rma-field__head { height: 20px; }
 
 /* Settings: every label on one 20px line, every control 40px tall, so fields side by side stay level. */
 #rma-settings .rma-field > label:not(.rma-switch),
@@ -741,10 +717,6 @@
 #rma-settings .rma-length--fixed .rma-length__num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 #rma-settings .rma-length--fixed .rma-length__unit { display: none; }
 .rma-length__suffix { position: absolute; top: 50%; right: 14px; color: #646970; font-size: 14px; transform: translateY(-50%); pointer-events: none; }
-
-/* Settings: a color's value is not written beside its swatch. */
-#rma-settings .rma-color-pick__text { display: none; }
-
 
 /* Color: Default or Custom, the swatch beside the list. */
 .rma-color-mode { display: flex; align-items: center; gap: 10px; }
@@ -821,6 +793,10 @@
 .rma-tiles:is(.rma-tiles--item-style, .rma-tiles--layout) { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
 .rma-tiles:is(.rma-tiles--item-style, .rma-tiles--layout) .rma-tile__box { gap: 6px; padding: 10px 8px 8px; }
 .rma-tiles:is(.rma-tiles--item-style, .rma-tiles--layout) .rma-tile__svg { max-width: 96px; }
+/* Icon style: small square tiles whose grey pictures keep their colors, as WoodMart's Infobox. */
+.rma-tiles--icon-bg-shape { grid-template-columns: repeat(3, 77px); gap: 10px; }
+.rma-tiles--icon-bg-shape .rma-tile__box { padding: 2px; border-color: #8c8f94; border-radius: 2px; }
+.rma-tiles--icon-bg-shape .rma-tile input:checked + .rma-tile__box { border-color: var(--rma-accent); background: #fff; box-shadow: 0 2px 4px rgba(34, 113, 177, .3); }
 .rma-tile__name { color: #1d2327; font-size: 12px; line-height: 1.3; text-align: center; }
 .rma-tile input:checked + .rma-tile__box .rma-tile__name { color: var(--rma-accent); font-weight: 600; }
 .rma-block[hidden] { display: none; }

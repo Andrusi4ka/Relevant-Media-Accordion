@@ -4,7 +4,7 @@ Tags: accordion, image, list, wpbakery, block
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.8.0
+Stable tag: 0.9.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -14,10 +14,10 @@ Accordion list with title, icon, text and button on one side and an image that f
 
 Relevant Media Accordion adds a "Media Accordion" menu where you build accordions: each item has a title, an icon, a text, a button and an image. The titles show; a click opens the item, and the image beside the list changes to the item's own. Insert one anywhere with `[rel_media_accordion id="123"]`, the "Media Accordion" block or the "Media Accordion" WPBakery element. It works with any theme.
 
-* Settings in pages and tabs: Behaviour, Layout, Style (Items, Title, Text, Image, Button), Custom.
+* Settings in pages and tabs: Behaviour, Layout, Style (Items, Icon, Title, Text, Image, Button), Custom.
 * Values per device (desktop, tablet, mobile) for the layout, the image, the title, the text and the items.
 * Layouts: Accordion, Cover, Split, Tabs.
-* An image or a shortcode beside each item.
+* An image for each item.
 * Item styles: Lines, Cards, Bordered, Minimal, None.
 * Button in one look for every item: style, shape, size, icon and colors.
 * A color picker with an eyedropper and the theme's colors; a layout preview.
@@ -41,6 +41,14 @@ Bundles [Pickr](https://github.com/simonwep/pickr) (MIT) and [Plugin Update Chec
 Deleting it under Plugins removes its accordions with their items and settings. The images stay in the media library. Deactivating it removes nothing.
 
 == Changelog ==
+
+= 0.9.0 =
+* Icon settings (Style, Icon): the icon only, with a background or with a border, as a circle or a square; its size per device and its colors, closed and open; an own image can fill the shape.
+* Title: a color on hover.
+* Removed: a shortcode instead of the image beside an item. Such an item now shows its image, if it has one.
+* Block: the alignments Wide and Full work. Several CSS classes in the block, the shortcode and the WPBakery element stay apart.
+* The WPBakery element's styles load in the page's head: no flash of unstyled content.
+* Clearer names in the settings; unused code removed.
 
 = 0.8.0 =
 * Image size "Height of the list": beside the list the image is always as tall as it, whatever item is open; phones keep the aspect ratio.
