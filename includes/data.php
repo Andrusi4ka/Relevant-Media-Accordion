@@ -88,6 +88,7 @@ function rma_settings_defaults() {
 		'icon_border_color_open' => '',
 		'title_color'       => '',
 		'title_color_hover' => '',
+		'title_fade'        => 'yes',
 		'title_size'        => '',
 		'title_size_tablet' => '',
 		'title_size_mobile' => '',
@@ -293,7 +294,7 @@ function rma_sanitize_settings( $input ) {
 	foreach ( rma_settings_defaults() as $key => $default ) {
 		$base  = preg_replace( '/_(?:tablet|mobile)$/', '', $key );
 		$value = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : null;
-		if ( in_array( $key, array( 'open_first', 'multiple', 'collapsible', 'sticky', 'show_sign', 'icon_square' ), true ) ) {
+		if ( in_array( $key, array( 'open_first', 'multiple', 'collapsible', 'sticky', 'show_sign', 'icon_square', 'title_fade' ), true ) ) {
 			// A checkbox: absent from a saved form means off. Defaults apply only when the key is missing entirely.
 			$out[ $key ] = null === $value ? $default : ( in_array( $value, array( 'yes', '1', 'on', 'true' ), true ) ? 'yes' : '' );
 			continue;

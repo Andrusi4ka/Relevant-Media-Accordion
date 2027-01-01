@@ -136,6 +136,9 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 	if ( 'fill' === $s['icon_image_fit'] && ! $icon_none ) {
 		$classes[] = 'rma--icon-fill';
 	}
+	if ( 'yes' !== $s['title_fade'] ) {
+		$classes[] = 'rma--no-fade';
+	}
 	if ( '' !== $s['el_class'] ) {
 		$classes[] = $s['el_class'];
 	}

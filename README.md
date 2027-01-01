@@ -58,6 +58,7 @@ Each device field (Desktop, Tablet, Mobile) has its own key: `{key}_tablet`, `{k
 | Style, Title | `title_size`, `title_line_height` (+ tablet, mobile) | px; a number or px |
 | Style, Title | `title_weight` | 100 to 900 |
 | Style, Title | `title_color`, `title_color_hover` | colors; hover empty: as `title_color` |
+| Style, Title | `title_fade` | `yes` (default): the titles of closed items are lighter |
 | Style, Text | `text_font` | empty (the theme's), `title` or `secondary` |
 | Style, Text | `text_size_mode` | empty or `custom` (then `text_size` and `text_line_height`, + tablet, mobile) |
 | Style, Text | `text_weight`, `text_color` | 100 to 900; a color |
@@ -89,6 +90,9 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 - **Deleting** the plugin under Plugins (`uninstall.php`) removes its accordions with their items and settings and the update check's stored state, and tells the centre. Images stay in the media library. Deactivating removes nothing.
 
 ## Changelog
+
+### 0.10.0
+- Title: the switch "Fade closed titles". Off: the titles of closed items have their full color, in every layout.
 
 ### 0.9.0
 - Icon settings (Style, Icon): the icon only, with a background or with a border, as a circle or a square; its size per device and its colors, closed and open; an own image can fill the shape.

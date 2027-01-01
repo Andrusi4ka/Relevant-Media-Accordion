@@ -132,6 +132,8 @@ rma_t( 'render: no hover color unless set', false === strpos( $html, '--rma-titl
 $hover = rma_sanitize_settings( array( 'title_color_hover' => 'red;}body{x:y' ) );
 rma_t( 'settings: bad hover color refused', '' === $hover['title_color_hover'] );
 
+rma_t( 'title: faded unless switched off', false === strpos( rma_render_accordion( array( array( 'title' => 'A' ) ), rma_sanitize_settings( array() ) ), 'rma--no-fade' ) && false !== strpos( rma_render_accordion( array( array( 'title' => 'A' ) ), rma_sanitize_settings( array( 'title_fade' => '', 'layout' => 'tabs' ) ) ), 'rma--no-fade' ) );
+
 /* ---------- Icon ---------- */
 
 $icon_items = array( array( 'title' => 'A', 'text' => 'T', 'icon_type' => 'builtin', 'icon' => 'star' ) );

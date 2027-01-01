@@ -648,3 +648,6 @@
 .rma.rma--icon-border.rma--layout-cover .rma-item .rma-icon { border-color: var(--rma-icon-border, color-mix(in srgb, var(--rma-title) 40%, transparent)); }
 .rma.rma--icon-border .rma-item.is-open .rma-icon { border-color: var(--rma-icon-border-open, var(--rma-accent)); color: var(--rma-icon-color-open, var(--rma-icon-color, var(--rma-accent))); }
 .rma.rma--icon-border.rma--layout-cover .rma-item.is-open .rma-icon { border-color: var(--rma-icon-border-open, var(--rma-accent)); color: var(--rma-icon-color-open, var(--rma-icon-color, var(--rma-title))); }
+
+/* ---------- Fade closed titles switched off (Style, Title): every title in its full color, in every layout ---------- */
+.rma.rma--no-fade .rma-item .rma-title { opacity: 1; }

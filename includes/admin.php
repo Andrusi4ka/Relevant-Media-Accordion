@@ -313,6 +313,7 @@ function rma_settings_pages() {
 								array( 'title_color', 'color', __( 'Color', 'relevant-media-accordion' ), '', null, array( 'title_color_mode' => array( 'custom' ) ) ),
 								array( 'title_color_hover', 'color', __( 'Color on hover', 'relevant-media-accordion' ), '', null, array( 'title_color_mode' => array( 'custom' ) ) ),
 							) ),
+							array( 'title_fade', 'switch', __( 'Fade closed titles', 'relevant-media-accordion' ), __( 'Titles of the items that are not open are lighter. Off: every title in its full color.', 'relevant-media-accordion' ) ),
 						),
 					),
 				),

@@ -776,7 +776,7 @@
 					+ ('cover' === layout ? '' : text) + '</div>' + ('cover' === layout && i === on ? '<div class="rma-pv-shown">' + text + '</div>' : '');
 			}).join('');
 			var own4 = aspect ? ratio : (phone ? '4 / 3' : ('split' === layout ? '5 / 6' : '21 / 9'));
-			$canvas.html('<div class="rma-pv rma-pv--' + layout + (phone ? ' is-phone' : '') + (tablet ? ' is-tablet' : '') + '" style="--pv-gap:' + len((tablet && setting('gap_tablet')) || setting('gap'), 'split' === layout ? '28px' : '12px', 0.5) + ';--pv-rows:' + Math.ceil(items.length / 2)
+			$canvas.html('<div class="rma-pv rma-pv--' + layout + (phone ? ' is-phone' : '') + (tablet ? ' is-tablet' : '') + ('yes' === setting('title_fade') ? '' : ' is-no-fade') + '" style="--pv-gap:' + len((tablet && setting('gap_tablet')) || setting('gap'), 'split' === layout ? '28px' : '12px', 0.5) + ';--pv-rows:' + Math.ceil(items.length / 2)
 				+ iconVars + ';--pv-accent:' + css(effective('accent_color')) + ';--pv-title:' + css(effective('title_color')) + ';--pv-text:' + css(effective('text_color'))
 				+ ';--pv-border:' + css(effective('border_color')) + ';--pv-shade:' + css(effective('overlay_color')) + ';--pv-radius:' + ('cover' === layout ? len(own('image_radius'), '0px', 0.5) : radius) + '">'
 				+ '<div class="rma-pv-media">' + imageSketch(items[on].image, own4, radius, height) + '</div>'
@@ -789,7 +789,7 @@
 		var listWidth = (parseInt(pick('list_width'), 10) || 50) + '%';
 		var gap = len(pick('gap'), tablet ? '16px' : '28px', 0.5);
 		var itemStyle = setting('item_style') || 'lines';
-		var html = '<div class="rma-pv rma-pv--' + itemStyle + (phone ? ' is-phone' : '') + (tablet ? ' is-tablet' : '') + ('left' === pick('image_position') ? ' is-image-left' : '') + '"'
+		var html = '<div class="rma-pv rma-pv--' + itemStyle + (phone ? ' is-phone' : '') + (tablet ? ' is-tablet' : '') + ('yes' === setting('title_fade') ? '' : ' is-no-fade') + ('left' === pick('image_position') ? ' is-image-left' : '') + '"'
 			+ ' style="--pv-list:' + listWidth + ';--pv-gap:' + gap
 			+ iconVars + ';--pv-accent:' + css(effective('accent_color')) + ';--pv-title:' + css(effective('title_color'))
 			+ ';--pv-text:' + css(effective('text_color')) + ';--pv-border:' + css(effective('border_color'))

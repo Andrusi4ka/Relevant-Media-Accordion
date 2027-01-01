@@ -576,7 +576,8 @@
 .rma-pv-item.is-open .rma-pv-icon { border-color: var(--pv-icon-open); background-color: var(--pv-icon-inner, var(--pv-icon-open)); }
 .rma-pv-line { display: block; height: 5px; border-radius: 3px; }
 .rma-pv-line--title { height: 7px; background: var(--pv-title); opacity: .5; }
-.rma-pv-item.is-open .rma-pv-line--title { opacity: .9; }
+.rma-pv-item.is-open .rma-pv-line--title,
+.rma-pv.is-no-fade .rma-pv-line--title { opacity: .9; }
 .rma-pv-line--text { margin: 0 0 5px; background: var(--pv-text); opacity: .28; }
 .rma-pv-line--text:nth-child(3n+2) { width: 92%; }
 .rma-pv-line--text:nth-child(3n) { width: 64%; }

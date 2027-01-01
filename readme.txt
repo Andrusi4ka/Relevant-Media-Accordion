@@ -4,7 +4,7 @@ Tags: accordion, image, list, wpbakery, block
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.9.0
+Stable tag: 0.10.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -41,6 +41,9 @@ Bundles [Pickr](https://github.com/simonwep/pickr) (MIT) and [Plugin Update Chec
 Deleting it under Plugins removes its accordions with their items and settings. The images stay in the media library. Deactivating it removes nothing.
 
 == Changelog ==
+
+= 0.10.0 =
+* Title: the switch "Fade closed titles". Off: the titles of closed items have their full color, in every layout.
 
 = 0.9.0 =
 * Icon settings (Style, Icon): the icon only, with a background or with a border, as a circle or a square; its size per device and its colors, closed and open; an own image can fill the shape.
