@@ -223,7 +223,7 @@ function rma_setting_choices() {
 		'closed_show'         => array( 'title', 'text' ),
 		'image_position_tablet' => array( '', 'right', 'left' ),
 		'image_fit'      => array( 'cover', 'contain' ),
-		'image_frame'    => array( 'aspect', 'custom' ),
+		'image_frame'    => array( 'aspect', 'custom', 'list' ), // list: as tall as the list (Accordion; phones: the aspect ratio),
 		'item_style'     => array( 'lines', 'cards', 'bordered', 'minimal', 'none' ),
 		'title_weight'   => array_map( 'strval', array_keys( rma_font_weights() ) ),
 		'text_weight'    => array_map( 'strval', array_keys( rma_font_weights() ) ),

@@ -126,6 +126,7 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 		'' !== $s['image_position_tablet'] ? 'rma--img-t-' . $s['image_position_tablet'] : '',
 		'contain' === $s['image_fit'] ? 'rma--fit-contain' : '',
 		'custom' === $s['image_frame'] ? 'rma--frame-custom' : '',
+		'list' === $s['image_frame'] ? 'rma--frame-list' : '',
 		'rma--items-' . $s['item_style'],
 		'yes' === $s['show_sign'] ? '' : 'rma--no-sign',
 		'rma--mobile-' . $s['mobile_image'],

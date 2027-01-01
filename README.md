@@ -55,7 +55,7 @@ Each device field (Desktop, Tablet, Mobile) has its own key: `{key}_tablet`, `{k
 | Style, Text | `text_font` | empty (the theme's), `title` or `secondary` |
 | Style, Text | `text_size_mode` | empty or `custom` (then `text_size` and `text_line_height`, + tablet, mobile) |
 | Style, Text | `text_weight`, `text_color` | 100 to 900; a color |
-| Style, Image | `image_frame` | `aspect` (`image_aspect`, e.g. `16/9`; empty 4/3) or `custom` (`image_height`) |
+| Style, Image | `image_frame` | `aspect` (`image_aspect`, e.g. `16/9`; empty 4/3) or `custom` (`image_height`) or `list` (layout Accordion: as tall as the list; phones take the aspect ratio) |
 | Style, Image | `image_fit`, `image_object_position` (+ tablet, mobile) | `cover` or `contain`; `left top` … `right bottom` |
 | Style, Image | `image_radius` (+ tablet, mobile), `sticky` | px; `yes` keeps the image in view |
 | Style, Button | `button_style`, `button_shape`, `button_size` | `flat`, `bordered`, `link`; `rectangle`, `round`, `rounded`; `extra-small` … `extra-large` |
@@ -84,6 +84,9 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 - **Deleting** the plugin under Plugins (`uninstall.php`) removes its accordions with their items and settings and the update check's stored state, and tells the centre. Images stay in the media library. Deactivating removes nothing.
 
 ## Changelog
+
+### 0.8.0
+- Image size "Height of the list": beside the list the image is always as tall as it, whatever item is open; phones keep the aspect ratio.
 
 ### 0.7.2
 - A Relevant Slider with Height Auto on some devices only fills the frame on those too, without scrolling.

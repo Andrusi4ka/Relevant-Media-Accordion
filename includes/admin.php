@@ -323,8 +323,8 @@ function rma_settings_pages() {
 					'blocks' => array(
 						__( 'Shape', 'relevant-media-accordion' ) => array(
 							array( '__pair', array(
-								array( 'image_frame', 'select', __( 'Size', 'relevant-media-accordion' ), '', array( 'aspect' => __( 'Aspect ratio', 'relevant-media-accordion' ), 'custom' => __( 'Custom', 'relevant-media-accordion' ) ) ),
-								array( 'image_aspect', 'text', __( 'Custom aspect ratio', 'relevant-media-accordion' ), '', '4/3', array( 'image_frame' => array( 'aspect' ) ) ),
+								array( 'image_frame', 'select', __( 'Size', 'relevant-media-accordion' ), __( 'Height of the list: in the layout Accordion, always as tall as the list beside it. Phones, and the other layouts, take the aspect ratio.', 'relevant-media-accordion' ), array( 'aspect' => __( 'Aspect ratio', 'relevant-media-accordion' ), 'custom' => __( 'Custom', 'relevant-media-accordion' ), 'list' => __( 'Height of the list', 'relevant-media-accordion' ) ) ),
+								array( 'image_aspect', 'text', __( 'Custom aspect ratio', 'relevant-media-accordion' ), '', '4/3', array( 'image_frame' => array( 'aspect', 'list' ) ) ),
 								array( 'image_height', 'text', __( 'Height', 'relevant-media-accordion' ), '', '400px', array( 'image_frame' => array( 'custom' ) ) ),
 							) ),
 							array( '__pair', array(

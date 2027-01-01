@@ -184,6 +184,9 @@ foreach ( array( 'cover', 'split', 'tabs' ) as $l ) {
 $html = rma_render_accordion( $items, rma_sanitize_settings( array( 'layout' => 'split' ) ) );
 rma_t( 'layout split: two left, one right', 2 === substr_count( $html, '--c:1' ) && 1 === substr_count( $html, '--r:1;--c:3' ) && false !== strpos( $html, '--rma-rows:2' ) );
 
+$list = array( 'image_frame' => 'list' );
+rma_t( 'image size: height of the list, in the accordion only', false !== strpos( rma_render_accordion( $items, rma_sanitize_settings( $list ) ), 'rma--frame-list' ) && false === strpos( rma_render_accordion( $items, rma_sanitize_settings( $list + array( 'layout' => 'tabs' ) ) ), 'rma--frame-list' ) );
+
 /* ---------- Saved accordions ---------- */
 
 $draft = wp_insert_post( array( 'post_type' => 'rma_accordion', 'post_status' => 'draft', 'post_title' => 'rma test draft' ) );

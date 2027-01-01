@@ -4,7 +4,7 @@ Tags: accordion, image, list, wpbakery, block
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.7.2
+Stable tag: 0.8.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -41,6 +41,9 @@ Bundles [Pickr](https://github.com/simonwep/pickr) (MIT) and [Plugin Update Chec
 Deleting it under Plugins removes its accordions with their items and settings. The images stay in the media library. Deactivating it removes nothing.
 
 == Changelog ==
+
+= 0.8.0 =
+* Image size "Height of the list": beside the list the image is always as tall as it, whatever item is open; phones keep the aspect ratio.
 
 = 0.7.2 =
 * A Relevant Slider with Height Auto on some devices only fills the frame on those too, without scrolling.

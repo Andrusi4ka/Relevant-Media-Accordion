@@ -823,7 +823,7 @@
 			+ (setting('item_bg_open') ? ';--pv-item-bg-open:' + setting('item_bg_open') : '')
 			+ ';--pv-item-radius:' + len(own('item_radius'), '4px', 0.5) + ';--pv-item-gap:' + len(own('item_gap'), '5px', 0.5) + '">'
 			+ '<div class="rma-pv-list">' + list + '</div>'
-			+ (phone ? '' : '<div class="rma-pv-media">' + imageSketch(shownImage, ratio, radius, height) + '</div>')
+			+ (phone ? '' : '<div class="rma-pv-media">' + imageSketch(shownImage, ratio, radius, 'list' === setting('image_frame') ? '100%' : height) + '</div>')
 			+ '</div>';
 		$canvas.html(html);
 	}
