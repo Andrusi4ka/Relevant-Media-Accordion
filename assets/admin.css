@@ -567,7 +567,7 @@
 	align-items: center;
 	gap: 8px;
 	width: 100%;
-	padding: 9px 0;
+	padding: var(--pv-space, 9px) 0;
 	border: 0;
 	background: none;
 	cursor: pointer;
@@ -586,7 +586,7 @@
 .rma-pv-sign::after { content: ""; position: absolute; top: 4px; left: 0; width: 9px; height: 1.5px; background: var(--pv-accent); }
 .rma-pv-sign::after { transform: rotate(90deg); }
 .rma-pv-item.is-open .rma-pv-sign::after { display: none; }
-.rma-pv-body { padding: 0 0 11px; }
+.rma-pv-body { padding: 0 0 var(--pv-space, 11px); }
 .rma-pv-item.has-icon .rma-pv-body { padding-left: calc(var(--pv-icon-size, 16px) + 8px); }
 .rma-pv.is-phone .rma-pv-item.has-icon .rma-pv-body { padding-left: 0; }
 .rma-pv-body > .rma-pv-image { margin-bottom: 8px; }

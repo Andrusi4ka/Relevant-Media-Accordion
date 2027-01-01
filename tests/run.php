@@ -134,6 +134,9 @@ rma_t( 'settings: bad hover color refused', '' === $hover['title_color_hover'] )
 
 rma_t( 'title: faded unless switched off', false === strpos( rma_render_accordion( array( array( 'title' => 'A' ) ), rma_sanitize_settings( array() ) ), 'rma--no-fade' ) && false !== strpos( rma_render_accordion( array( array( 'title' => 'A' ) ), rma_sanitize_settings( array( 'title_fade' => '', 'layout' => 'tabs' ) ) ), 'rma--no-fade' ) );
 
+$html = rma_render_accordion( array( array( 'title' => 'A' ) ), rma_sanitize_settings( array( 'item_gap' => '20', 'item_gap_mobile' => '12' ) ) );
+rma_t( 'items: space in the style Lines, per device', false !== strpos( $html, 'rma--items-lines' ) && false !== strpos( $html, '--rma-item-gap:20px' ) && false !== strpos( $html, '--rma-item-gap-m:12px' ) );
+
 /* ---------- Icon ---------- */
 
 $icon_items = array( array( 'title' => 'A', 'text' => 'T', 'icon_type' => 'builtin', 'icon' => 'star' ) );

@@ -48,7 +48,8 @@ Each device field (Desktop, Tablet, Mobile) has its own key: `{key}_tablet`, `{k
 | Style, Items | `item_style` | `lines`, `cards`, `bordered`, `minimal`, `none` |
 | Style, Items | `show_sign` | `yes` shows plus and minus |
 | Style, Items | `accent_color`, `border_color`, `item_border`, `item_bg`, `item_bg_open` | colors |
-| Style, Items | `item_radius`, `item_gap` (+ tablet, mobile) | px |
+| Style, Items | `item_radius` (+ tablet, mobile) | px; `cards` and `bordered` |
+| Style, Items | `item_gap` (+ tablet, mobile) | px, the space between items; `lines`, `minimal`, `none`: from one title to the next |
 | Style, Icon | `icon_bg_shape` | `none` (the icon only), `circle` (with a background) or `circle-border` (with a border) |
 | Style, Icon | `icon_square` | `yes`: a square instead of the circle |
 | Style, Icon | `icon_image_fit` | an own image: `inside` the background or `fill` (the whole shape) |
@@ -90,6 +91,9 @@ Empty colors take the theme's (WoodMart's primary color and font colors when it 
 - **Deleting** the plugin under Plugins (`uninstall.php`) removes its accordions with their items and settings and the update check's stored state, and tells the centre. Images stay in the media library. Deactivating removes nothing.
 
 ## Changelog
+
+### 0.11.0
+- "Space between items" works with the item styles Lines, Minimal and None too, per device. Empty: as before.
 
 ### 0.10.0
 - Title: the switch "Fade closed titles". Off: the titles of closed items have their full color, in every layout.

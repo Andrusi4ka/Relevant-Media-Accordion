@@ -258,7 +258,7 @@ function rma_settings_pages() {
 							) ),
 							array( '__pair', array(
 								array( 'item_radius', 'text', __( 'Corner radius', 'relevant-media-accordion' ), '', '8px', array( 'layout' => array( 'accordion' ), 'item_style' => array( 'cards', 'bordered' ) ) ),
-								array( 'item_gap', 'text', __( 'Space between items', 'relevant-media-accordion' ), '', '10px', array( 'layout' => array( 'accordion' ), 'item_style' => array( 'cards', 'bordered' ) ) ),
+								array( 'item_gap', 'text', __( 'Space between items', 'relevant-media-accordion' ), '', '10px', array( 'layout' => array( 'accordion' ) ) ),
 							) ),
 						),
 					),

@@ -796,6 +796,7 @@
 			+ (setting('item_border') ? ';--pv-item-border:' + setting('item_border') : '')
 			+ (setting('item_bg') ? ';--pv-item-bg:' + setting('item_bg') : '')
 			+ (setting('item_bg_open') ? ';--pv-item-bg-open:' + setting('item_bg_open') : '')
+			+ (own('item_gap') && !/^(cards|bordered)$/.test(itemStyle) ? ';--pv-space:' + len(own('item_gap'), '9px', 0.25) : '')
 			+ ';--pv-item-radius:' + len(own('item_radius'), '4px', 0.5) + ';--pv-item-gap:' + len(own('item_gap'), '5px', 0.5) + '">'
 			+ '<div class="rma-pv-list">' + list + '</div>'
 			+ (phone ? '' : '<div class="rma-pv-media">' + imageSketch(shownImage, ratio, radius, 'list' === setting('image_frame') ? '100%' : height) + '</div>')
@@ -904,15 +905,19 @@
 		});
 	}
 
-	/* What an empty Font size and Line height of the title, Ratio and Gap mean in each layout (frontend.css, render.php). */
+	/* What an empty Font size and Line height of the title, Ratio, Gap and Space between items mean in each layout and item style (frontend.css, render.php). */
 	var LAYOUT_DEFAULTS = {
 		cover: { title_size: ['49', '39', '27'], title_line_height: ['1.12', '1.12', '1.12'], image_aspect: ['', '', ''] },
 		split: { title_size: ['24', '20', '20'], image_aspect: ['5/6', '5/6', '4/3'], gap: ['56px', '28px', ''] },
 		tabs: { title_size: ['18', '16', '20'], image_aspect: ['21/9', '21/9', '4/3'], gap: ['24px', '24px', ''] }
 	};
 	function syncLayoutDefaults() {
-		var set = LAYOUT_DEFAULTS[setting('layout')];
-		['title_size', 'title_line_height', 'image_aspect', 'gap'].forEach(function (key) {
+		var set = $.extend({}, LAYOUT_DEFAULTS[setting('layout')]);
+		// Without a gap the space is the titles' own (frontend.css, --rma-space).
+		if (!/^(cards|bordered)$/.test(setting('item_style'))) {
+			set.item_gap = ['44px', '44px', '36px'];
+		}
+		['title_size', 'title_line_height', 'image_aspect', 'gap', 'item_gap'].forEach(function (key) {
 			DEVICES.forEach(function (device, i) {
 				var $in = $('#rma-s-' + key + (i ? '_' + device : ''));
 				var $holder = $in.closest('[data-rma-length]');
@@ -921,14 +926,14 @@
 				if (undefined === $holder.data('own')) {
 					$holder.data('own', $holder.attr(attr) || '');
 				}
-				var value = set && set[key] ? set[key][i] : $holder.data('own');
+				var value = set[key] ? set[key][i] : $holder.data('own');
 				$holder.attr(attr, value);
 				$in.attr('placeholder', String(value).replace('px', ''));
 			});
 			syncResponsive($('#rma-s-' + key).closest('[data-rma-responsive]'));
 		});
 	}
-	$(document).on('change', 'input[name="rma_settings[layout]"]', syncLayoutDefaults);
+	$(document).on('change', 'input[name="rma_settings[layout]"], input[name="rma_settings[item_style]"]', syncLayoutDefaults);
 
 	var layoutDevice = 'desktop';
 	// Every field shows that device; one without it shows its smallest device.

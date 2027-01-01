@@ -452,6 +452,30 @@
 	.rma--items-cards .rma-item, .rma--items-bordered .rma-item { border-radius: var(--rma-item-radius-m, var(--rma-item-radius-t, var(--rma-item-radius, 8px))); }
 }
 
+/* Lines, Minimal and None have no gap between the items: the space is half under one title, half over the next.
+   Under a title with its text in view no more than usual, so the two stay together. */
+.rma:is(.rma--items-lines, .rma--items-minimal, .rma--items-none) {
+	--rma-space: var(--rma-item-gap, 44px);
+	--rma-space-text: var(--rma-item-gap, 52px);
+	--rma-space-title: 22px;
+}
+.rma:is(.rma--items-lines, .rma--items-minimal, .rma--items-none) .rma-trigger { padding-top: calc(var(--rma-space) / 2); padding-bottom: calc(var(--rma-space) / 2); }
+.rma:is(.rma--items-lines, .rma--items-minimal, .rma--items-none) .rma-item:has(.rma-fold) .rma-trigger { padding-bottom: min(var(--rma-space) / 2, var(--rma-space-title)); }
+.rma:is(.rma--items-lines, .rma--items-minimal, .rma--items-none) :is(.rma-body, .rma-teaser) { padding-bottom: calc(var(--rma-space-text) / 2); }
+@media (max-width: 1024px) {
+	.rma:is(.rma--items-lines, .rma--items-minimal, .rma--items-none) {
+		--rma-space: var(--rma-item-gap-t, var(--rma-item-gap, 44px));
+		--rma-space-text: var(--rma-item-gap-t, var(--rma-item-gap, 52px));
+	}
+}
+@media (max-width: 768.98px) {
+	.rma:is(.rma--items-lines, .rma--items-minimal, .rma--items-none) {
+		--rma-space: var(--rma-item-gap-m, var(--rma-item-gap-t, var(--rma-item-gap, 36px)));
+		--rma-space-text: var(--rma-item-gap-m, var(--rma-item-gap-t, var(--rma-item-gap, 52px)));
+		--rma-space-title: 18px;
+	}
+}
+
 /* Plus and minus switched off. */
 .rma--no-sign .rma-chevron { display: none; }
 
