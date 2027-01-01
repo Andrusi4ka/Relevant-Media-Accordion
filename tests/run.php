@@ -126,6 +126,12 @@ rma_t( 'render: one button, only with a link', 1 === substr_count( $html, 'class
 rma_t( 'render: accessible trigger', false !== strpos( $html, 'aria-expanded="false"' ) && false !== strpos( $html, 'role="region"' ) );
 rma_t( 'render: nothing without items', '' === rma_render_accordion( array(), array() ) );
 
+$hover = rma_sanitize_settings( array( 'title_color' => '#112233', 'title_color_hover' => '#aa5500' ) );
+rma_t( 'render: title color on hover', false !== strpos( rma_render_accordion( $items, $hover ), '--rma-title-hover:#aa5500' ) );
+rma_t( 'render: no hover color unless set', false === strpos( $html, '--rma-title-hover' ) );
+$hover = rma_sanitize_settings( array( 'title_color_hover' => 'red;}body{x:y' ) );
+rma_t( 'settings: bad hover color refused', '' === $hover['title_color_hover'] );
+
 /* ---------- A shortcode instead of the image ---------- */
 
 add_shortcode( 'rma_test_box', function ( $atts ) {

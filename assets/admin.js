@@ -430,6 +430,8 @@
 			return white;
 		}
 		switch (key) {
+			case 'title_color_hover':
+				return effective('title_color');
 			case 'item_border':
 				return effective('border_color');
 			case 'item_bg':
@@ -1040,6 +1042,14 @@
 			var $mode = $(this).closest('[data-rma-color-mode]');
 			$mode.find('.rma-color-mode__select').val('');
 			$mode.find('.rma-color-mode__pick').prop('hidden', true);
+		}
+	});
+	// One list for several colors (Title): Default empties them all.
+	$(document).on('change', '[data-rma-colors]', function () {
+		if ('' === this.value) {
+			$(this).data('rma-colors').forEach(function (key) {
+				setValue($(COLOR + '[data-rma-key="' + key + '"]'), '');
+			});
 		}
 	});
 	$(document).on('change', '.rma-color-mode__select', function () {

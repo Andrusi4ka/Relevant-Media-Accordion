@@ -204,7 +204,7 @@ function rma_render_accordion( $items, $settings, $extra = array() ) {
 	if ( '' !== $s['gap_tablet'] ) {
 		$vars['--rma-gap-t'] = $s['gap_tablet'];
 	}
-	foreach ( array( 'gap' => '--rma-gap', 'image_radius' => '--rma-radius', 'title_color' => '--rma-title', 'text_color' => '--rma-text', 'accent_color' => '--rma-accent', 'border_color' => '--rma-border' ) as $key => $var ) {
+	foreach ( array( 'gap' => '--rma-gap', 'image_radius' => '--rma-radius', 'title_color' => '--rma-title', 'title_color_hover' => '--rma-title-hover', 'text_color' => '--rma-text', 'accent_color' => '--rma-accent', 'border_color' => '--rma-border' ) as $key => $var ) {
 		if ( '' !== $s[ $key ] ) {
 			$vars[ $var ] = $s[ $key ];
 		}

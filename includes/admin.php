@@ -292,7 +292,11 @@ function rma_settings_pages() {
 							) ),
 							array( '__pair', array(
 								array( 'title_weight', 'select', __( 'Font weight', 'relevant-media-accordion' ), '', rma_font_weights() ),
-								array( 'title_color', 'color_mode', __( 'Color', 'relevant-media-accordion' ) ),
+								array( 'title_color_mode', 'colors_mode', __( 'Color', 'relevant-media-accordion' ), '', array( 'title_color', 'title_color_hover' ) ),
+							) ),
+							array( '__pair', array(
+								array( 'title_color', 'color', __( 'Color', 'relevant-media-accordion' ), '', null, array( 'title_color_mode' => array( 'custom' ) ) ),
+								array( 'title_color_hover', 'color', __( 'Color on hover', 'relevant-media-accordion' ), '', null, array( 'title_color_mode' => array( 'custom' ) ) ),
 							) ),
 						),
 					),
@@ -714,6 +718,13 @@ function rma_setting_field( $field, $s ) {
 			$defaults = rma_theme_defaults();
 			rma_color_pick( $name, $s[ $key ], $id, $label, isset( $defaults[ $key ] ) ? $defaults[ $key ] : '', $key );
 			echo '</span></span>';
+			break;
+		case 'colors_mode':
+			// Default or Custom for several colors, in a row of their own below. Not saved: Custom when one of them is set.
+			$custom = '' !== implode( '', array_intersect_key( $s, array_flip( $extra ) ) );
+			echo '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><select name="' . esc_attr( $name ) . '" id="' . esc_attr( $id ) . '" data-rma-colors="' . esc_attr( wp_json_encode( $extra ) ) . '">'
+				. '<option value=""' . selected( $custom, false, false ) . '>' . esc_html__( 'Default', 'relevant-media-accordion' ) . '</option>'
+				. '<option value="custom"' . selected( $custom, true, false ) . '>' . esc_html__( 'Custom', 'relevant-media-accordion' ) . '</option></select>';
 			break;
 		case 'color':
 			// A color's hint: a tooltip by its label.

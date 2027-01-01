@@ -98,9 +98,13 @@
 .rma-icon .rma-svg { display: block; width: 46%; height: 46%; }
 .rma-item.is-open .rma-icon { background: var(--rma-accent); color: #fff; }
 
-.rma-title { flex: 1 1 auto; min-width: 0; transition: opacity .25s; }
+.rma-title { flex: 1 1 auto; min-width: 0; transition: opacity .25s, color .25s; }
 .rma-item:not(.is-open) .rma-title { opacity: .72; }
 .rma-trigger:hover .rma-title { opacity: 1; }
+/* Not on touch screens: the color would stay after a tap. */
+@media (hover: hover) {
+	.rma-item:has(:is(.rma-trigger, .rma-teaser):hover) .rma-title { color: var(--rma-title-hover, inherit); }
+}
 
 /* Plus that turns into a minus. */
 .rma-chevron {

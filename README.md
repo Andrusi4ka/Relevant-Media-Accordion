@@ -51,7 +51,8 @@ Each device field (Desktop, Tablet, Mobile) has its own key: `{key}_tablet`, `{k
 | Style, Items | `item_radius`, `item_gap` (+ tablet, mobile) | px |
 | Style, Title | `title_tag` | `h2` to `h5`, or `div` |
 | Style, Title | `title_size`, `title_line_height` (+ tablet, mobile) | px; a number or px |
-| Style, Title | `title_weight`, `title_color` | 100 to 900; a color |
+| Style, Title | `title_weight` | 100 to 900 |
+| Style, Title | `title_color`, `title_color_hover` | colors; hover empty: as `title_color` |
 | Style, Text | `text_font` | empty (the theme's), `title` or `secondary` |
 | Style, Text | `text_size_mode` | empty or `custom` (then `text_size` and `text_line_height`, + tablet, mobile) |
 | Style, Text | `text_weight`, `text_color` | 100 to 900; a color |
